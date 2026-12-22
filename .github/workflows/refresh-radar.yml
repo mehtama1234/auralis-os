@@ -1,0 +1,62 @@
+name: Monthly Speech Radar Refresh
+
+on:
+  schedule:
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh-radar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Refresh live arXiv speech velocity
+        run: python3 scripts/ingest_arxiv_velocity.py
+
+      - name: Refresh live GitHub speech ecosystem stats
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/ingest_github_ecosystem.py
+
+      - name: Rebuild reports and published site
+        run: |
+          python3 scripts/build_trends_report.py
+          python3 scripts/build_architectures_report.py
+          python3 scripts/site/build_site.py
+
+      - name: Run all 6 verification gates
+        run: |
+          python3 verify_speech_atlas.py
+          python3 scripts/verify_trends.py
+          python3 scripts/verify_lab.py
+          python3 scripts/why_ladder.py audit analysis/mml/*.packet.json
+          python3 scripts/site/check_site.py
+          python3 scripts/site/clarity_audit.py
+
+      - name: Open PR if radar data changed
+        run: |
+          if git diff --quiet; then
+            echo "No radar changes detected."
+            exit 0
+          fi
+          BRANCH="radar-refresh-$(date -u +%Y-%m-%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add data/arxiv-speech-velocity.json data/github-speech-ecosystem.json reports/ARXIV_SPEECH_VELOCITY.md reports/GITHUB_SPEECH_ECOSYSTEM.md publish/ analysis/clarity/
+          git commit -m "Monthly speech radar refresh ($(date -u +%Y-%m-%d))"
+          git push -u origin "$BRANCH"
+          gh pr create --title "Monthly speech radar refresh ($(date -u +%Y-%m-%d))" --body "Automated monthly refresh of live arXiv velocity and GitHub speech ecosystem stats. All 6 CI verification gates passed."
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

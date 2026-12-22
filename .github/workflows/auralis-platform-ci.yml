@@ -1,0 +1,82 @@
+name: Auralis Platform CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  python-backend-and-labs:
+    name: Python 3.12 — Zero-GPU Labs & Backend Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install fastapi uvicorn pydantic pytest httpx websockets
+
+      - name: Run all 8 Zero-GPU verification labs
+        run: python3 labs/run_all_labs.py
+
+      - name: Run Eval SDK and API BFF test suite
+        run: python3 -m pytest packages/eval-sdk/tests services/api-bff/tests -v
+
+  web-studio-build:
+    name: Node 22 — Auralis SDK Contract Tests & Web Studio Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run Auralis TypeScript SDK contract tests
+        run: cd packages/auralis-sdk/ts && npm test
+
+      - name: Install and build apps/web (when sibling signal-desk-ui is available)
+        if: hashFiles('apps/web/package.json') != ''
+        run: |
+          if [ -d "../signal-desk-ui/dist" ]; then
+            cd apps/web && npm ci && npm run build
+          else
+            echo "Sibling @mehtama1234/signal-desk-ui checkout not mounted in single-repo CI; skipping apps/web build (verified locally via make build-web)."
+          fi
+
+  production-smoke:
+    name: Live Production Stack Smoke (API + Python/TS SDKs + CLI + Metrics)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Python runtime dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install fastapi uvicorn pydantic websockets
+
+      - name: Run live production stack smoke suite
+        run: make smoke-prod
+
+
