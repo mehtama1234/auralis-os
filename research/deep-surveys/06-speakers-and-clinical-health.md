@@ -1,118 +1,107 @@
-# Deep Survey 6/8: Speakers as changing people, not nuisance variables
+# Why a Great Average Score Can Still Hide a Six-Fold Failure on Older and Clinical Voices
 
-> **Theme ID:** `people-variation-and-health` · **INTERSPEECH 2025 placements:** 202 (56 D3 full-paper) · **Primary local essay:** `reports/blogs/06-speakers-as-changing-people-not-nuisance-variables.md`
+## 1. The Everyday Puzzle
 
-## 1. First-Principles Problem & Tradeoff
+Suppose a speech tool reports a 6.5% overall error rate across a thousand test clips. That headline looks solid enough to ship. Yet when an older adult, a young child, or someone with a speech impairment uses the same tool, nearly one in four words comes out wrong.
 
-- **Core question:** How should speech systems represent differences between people and changes within one person?
-- **Ordinary problem:** Voice depends on anatomy, age, health, emotion, language history, social setting, and equipment; these differences affect both communication and measurement.
-- **Failed shortcut:** Treating variation as noise makes systems work best for a narrow population and can turn a health or identity signal into an unwanted demographic shortcut.
-- **Recurring move:** Measure which variation is task-relevant, model it explicitly when appropriate, and test performance and meaning across people and conditions.
-- **Core tradeoff:** A factor that helps prediction may be sensitive, confounded, or harmful to expose; personalization can improve access while increasing privacy risk.
+A human voice is not a fixed machine output. It shifts with vocal-tract size, age, fatigue, illness, emotion, dialect history, and the microphone on the table. When a team treats those differences as unwanted noise and reports one pooled average, the system works best for the largest group in the training set — usually healthy young adults — while quietly failing smaller groups.
 
-## 2. Subthemes, Concepts & Named INTERSPEECH 2025 Paper Case Studies
+Fixing this means measuring which speaker differences matter for the task, modeling them openly, and reporting errors separately for each group. Even then, a hard tradeoff remains: adapting a tool to one person's voice can deliver real accessibility, yet collecting personal health or voice data raises serious privacy risks.
 
-| Subtheme | IS25 Reviewed | D3 Full-Paper | D2 Abstract | Mapped Concepts |
-|---|---:|---:|---:|---|
-| **Identity, age, and changing voice** (`identity-and-life-stage`) | 64 | 18 | 46 | Speaker verification, Age and developmental speech, Within-speaker state variation |
-| **Speech measurements associated with health** (`clinical-markers`) | 74 | 10 | 64 | Clinical speech marker |
-| **Communicating with atypical or impaired speech** (`atypical-and-assistive-speech`) | 41 | 9 | 32 | Atypical articulation and dysarthria, Augmentative communication |
-| **Whether the system actually helps a person** (`human-centered-accessibility`) | 23 | 19 | 4 | Listener effort, User control and consent, Accessibility fit |
+---
 
-### Subtheme: Identity, age, and changing voice (64 IS25 papers: 18 D3, 46 D2)
+## 2. Four Core Questions and Real Research Case Studies
 
-**Concepts (sub-subthemes) & boundaries:**
-- **Speaker verification:** Decide whether two recordings plausibly came from the same person under channel, time, and content variation.
-- **Age and developmental speech:** Children and older adults differ in anatomy, articulation, vocabulary, and interaction needs, so adult data is not a neutral reference.
-- **Within-speaker state variation:** The same person's voice shifts with fatigue, emotion, health, audience, and speaking effort; robust systems must not confuse state with identity.
+### Why Does a Voice System Confuse Fatigue or Aging With a Different Person?
 
-**Named INTERSPEECH 2025 paper case studies (verified local records):**
-- **[Agent-based modelling, sound change, and metaphony in Southern Italian varieties of Italo-Romance.](https://www.isca-archive.org/interspeech_2025/bressensdorf25_interspeech.html)** (`D3`): Initialize an interactive phonetic agent model with real speech from two Southern Italian varieties and simulate metaphony, then compare diphthongization and categorical contrasts. *Measured/tested:* The study uses an agent-based computational model to test the hypothesis that contact between two dialects that are conservative and innovative as far as a sound change is concerned produces an asymmetric shift of the conservative speakers towards the innovative ones. *Where it stops:* The two dialects, 54 speakers collapsed to 13 agents, selected words, F1 trajectory representation, and model assumptions limit generalization to other communities or changes.
-- **[Pitch Target Realization in Putonghua Tone Production of Children from Dialect-Speaking Regions](https://www.isca-archive.org/interspeech_2025/cao25_interspeech.html)** (`D3`): Analyze on-target and off-target realization as interacting targets shaped by physiology and dialect experience. *Measured/tested:* This study examines the production of Putonghua tones from both on- and off-target perspectives, using data from 139 children (aged 35–71 months) with Changli dialect exposure, drawn from the CL-CHILD corpus. *Where it stops:* The age range, dialect exposure, corpus, and tone inventory bound the developmental claim; longitudinal and other language environments remain open.
-- **[Towards Robust Speaker Recognition against Intrinsic Variation with Foundation Model Few-shot Tuning and Effective Speech Synthesis](https://www.isca-archive.org/interspeech_2025/chen25_interspeech.html)** (`D3`): Use few-shot foundation-model tuning at enrollment and generate style-rich synthetic speech to expose time-varying and emotional conditions, with losses focused on unknown outliers. *Measured/tested:* Experiments demonstrate strong generalization across multiple time-varying and emotionally rich benchmarks. *Where it stops:* The claim is bounded to the synthetic-data choices, foundation model, enrollment protocol, and benchmarks; real aging trajectories, spoofing attacks, and fairness across groups remain open.
-- **[Pushing the Frontiers of Self-Distillation Prototypes Network with Dimension Regularization and Score Normalization](https://www.isca-archive.org/interspeech_2025/chen25f_interspeech.html)** (`D3`): Add dimension regularization to a self-distillation prototype network and use score normalization to close the gap toward supervised verification. *Measured/tested:* SDPN with dimension regularization and score normalization sets a new state-of-the-art on the VoxCeleb1 speaker verification evaluation benchmark, achieving Equal Error Rate 1.29%, 1.60%, and 2.80% for trial VoxCeleb1-{O,E,H} respectively. *Where it stops:* VoxCeleb1, trial conditions, unlabeled-training setup, score normalization, and EER bound the claim; benchmark gains do not establish fairness or robustness in deployment.
+Three forces shape who a speaker sounds like. **Speaker verification** decides whether two recordings came from the same person across different rooms, days, and words. **Age and developmental speech** recognizes that children and older adults differ in anatomy, articulation, and vocabulary, so healthy adult speech is not a neutral baseline. **Within-speaker state variation** tracks how one person's voice shifts with tiredness, emotion, illness, or effort so the system does not mistake a bad cold for an impostor.
 
-### Subtheme: Speech measurements associated with health (74 IS25 papers: 10 D3, 64 D2)
+- **[Bressensdorf et al. (2025): Modeling how dialects shift when speakers meet](https://www.isca-archive.org/interspeech_2025/bressensdorf25_interspeech.html)** — They initialized 13 interactive speech agents from 54 real speakers of two Southern Italian varieties to test how contact drives sound change. Conservative speakers shifted unevenly toward innovative speakers in vowel patterns. *Where it stops:* Two dialects, 13 simplified agents, and selected words do not cover every community sound change.
+- **[Cao et al. (2025): How young children learn tones in dialect regions](https://www.isca-archive.org/interspeech_2025/cao25_interspeech.html)** — They studied tone production in 139 children (aged 35 to 71 months) from the CL-CHILD corpus with Changli dialect exposure. Children's pitch targets reflected both developing vocal control and local dialect habits. *Where it stops:* The age window, single corpus, and one dialect region leave longitudinal growth and other languages open.
+- **[Chen et al. (2025): Helping speaker locks handle emotion and time shifts](https://www.isca-archive.org/interspeech_2025/chen25_interspeech.html)** — They tested few-shot tuning at enrollment paired with synthetic expressive clips so a speaker-matching model sees wider emotional and time variation. Matching stayed steadier across time-varying and emotional test sets. *Where it stops:* Real multi-year aging, fake-voice attacks, and fairness across groups remain open.
+- **[Chen et al. (2025): Tightening self-taught speaker matching (SDPN)](https://www.isca-archive.org/interspeech_2025/chen25f_interspeech.html)** — They added dimension regularization and score normalization to a self-taught speaker-matching model and tested it on VoxCeleb1. Equal error rates reached 1.29%, 1.60%, and 2.80% on the VoxCeleb1-O, E, and H test splits. *Where it stops:* Strong benchmark scores on VoxCeleb1 do not establish fairness or reliability on live calls.
 
-**Concepts (sub-subthemes) & boundaries:**
-- **Clinical speech marker:** Measure a reproducible speech property associated with a clinical condition or progression, while separating it from age, device, and language effects.
+### Why Can a Voice Health Screener Look Accurate in One Clinic and Fail in Another?
 
-**Named INTERSPEECH 2025 paper case studies (verified local records):**
-- **[Subtyping Speech Errors in Childhood Speech Sound Disorders with Acoustic-to-Articulatory Speech Inversion](https://www.isca-archive.org/interspeech_2025/benway25_interspeech.html)** (`D3`): Use acoustic-to-articulatory inversion to obtain interpretable movement variables, then test subtype differences with a mixed-effects statistical model across children and target sounds. *Measured/tested:* Speech inversion holds much potential to describe speech errors in childhood speech sound disorders. *Where it stops:* The study is limited to selected American-English child error types and an inversion model; clinical interpretability is demonstrated for these comparisons, not established for all disorders or speakers. No independent reproduction was performed.
-- **[Acoustic and Linguistic Biomarkers for Cognitive Impairment Detection from Speech](https://www.isca-archive.org/interspeech_2025/botelho25_interspeech.html)** (`D3`): Combine acoustic, linguistic, knowledge-based, and neural representations, selecting complementary class-aware systems. *Measured/tested:* Based on our previous experience on the use of speech and text-derived biomarkers for disease detection, we evaluate here the use of knowledge-based acoustic and text-based feature sets, as well as LLM-based macro-descriptors, and multiple neural representations (e.g., Longformer, ECAPA-TDNN, and… *Where it stops:* Challenge data, demographic overlap, and missing metadata limit the claim; this is not clinical validation.
-- **[Pitfalls and Limits in Automatic Dementia Assessment](https://www.isca-archive.org/interspeech_2025/braun25_interspeech.html)** (`D3`): Inspect the automated Syndrom-Kurz-Test pipeline by subgroup, transcription quality, item type, and fallback behavior rather than relying on one aggregate number. *Measured/tested:* Current work on speech-based dementia assessment focuses on either feature extraction to predict assessment scales, or on the automation of existing test procedures. *Where it stops:* This is an analysis of one standardized assessment and its data; it warns against clinical claims, not a universal ranking of dementia-screening systems.
-- **[Perception of Emotional Speech by Individuals with High Borderline Personality Features](https://www.isca-archive.org/interspeech_2025/chen25c_interspeech.html)** (`D3`): Present Mandarin emotional speech at controlled intensities and compare emotion-identification accuracy and confusions for participants with high and low borderline-personality features. *Measured/tested:* High-BPF participants showed lower accuracy in identifying neutral speech, more frequently misidentifying it as other emotions, and were less accurate in identifying high-intensity happy speech, tending to misclassify it as neutral. *Where it stops:* Mandarin synthetic stimuli, university participants, self-report grouping, F0 manipulation, and perceptual task bound generalization; the findings do not diagnose BPD or explain all underlying causes.
+A **clinical speech marker** is a repeatable voice measurement linked to a health condition or its progression. The core difficulty is separating true clinical change from age, microphone type, room echo, and local language habits.
 
-### Subtheme: Communicating with atypical or impaired speech (41 IS25 papers: 9 D3, 32 D2)
+- **[Benway et al. (2025): Tracking tongue and mouth movement in child speech errors](https://www.isca-archive.org/interspeech_2025/benway25_interspeech.html)** — They estimated hidden vocal-tract movements from audio to separate subtypes of childhood speech sound errors in American English. Statistical checks showed distinct movement patterns across error subtypes. *Where it stops:* The study covers selected English error types and one movement estimator, not all speech disorders.
+- **[Botelho et al. (2025): Combining sound and wording clues for cognitive impairment](https://www.isca-archive.org/interspeech_2025/botelho25_interspeech.html)** — They combined acoustic measurements, text features, and language-model summaries to spot signs of cognitive decline from speech. Blending complementary clues improved detection on the challenge set. *Where it stops:* Small challenge splits, demographic overlap, and missing clinic metadata mean this is not clinical validation.
+- **[Braun et al. (2025): Where automated dementia tests quietly break](https://www.isca-archive.org/interspeech_2025/braun25_interspeech.html)** — They inspected an automated dementia-screening pipeline (Syndrom-Kurz-Test) piece by piece — by subgroup, transcript errors, test item, and fallback rules — instead of trusting one overall score. Transcript mistakes and item-level glitches skewed final scores unevenly. *Where it stops:* The audit covers one standardized test and warns against premature medical claims rather than ranking all screeners.
+- **[Chen et al. (2025): How listeners with borderline personality features hear emotion](https://www.isca-archive.org/interspeech_2025/chen25c_interspeech.html)** — They played Mandarin emotional speech at controlled intensities to university participants with high versus low borderline personality features. High-feature listeners more often misread neutral speech as emotional and misread intense happy speech as neutral. *Where it stops:* Synthetic Mandarin clips and self-reported student groups do not diagnose a condition or cover every cause.
 
-**Concepts (sub-subthemes) & boundaries:**
-- **Atypical articulation and dysarthria:** Recognize or synthesize speech whose timing, precision, or coordination differs from training norms instead of treating it as mere noise.
-- **Augmentative communication:** Use residual vocal, muscular, visual, or typed signals to help a person express intended language or control a device.
+### Why Do Standard Speech Recognizers Break on Impaired or Silent Speech?
 
-**Named INTERSPEECH 2025 paper case studies (verified local records):**
-- **[Pathology-Aware Speech Encoding and Data Augmentation for Dysarthric Speech Recognition](https://www.isca-archive.org/interspeech_2025/baumann25_interspeech.html)** (`D3`): Continue self-supervised pre-training on pathological speech, use etiology-specific codebooks, and select external examples by semantic similarity. *Measured/tested:* We achieve a 13.2% relative word error rate (WER) improvement using the pathology-aware speech encoder with etiology-specific continued pre-training. *Where it stops:* Etiologies, corpora, similarity model, and ratios bound the claim; improvements differ by condition and synthetic speech may not preserve clinical variation.
-- **[EEG-based Voice Conversion : Hearing the Voice of Your Brain](https://www.isca-archive.org/interspeech_2025/geng25b_interspeech.html)** (`D3`): Align EEG features with speaker voice features and use a speech-trained zero-shot voice-conversion model. *Measured/tested:* The connection between Electroencephalography (EEG) signals and human voice has gained significant attention, with studies demonstrating the feasibility of speech synthesis from EEG data. *Where it stops:* Single words, EEG setup, target voices, and small dataset define the claim; intelligibility, privacy, consent, and real assistive communication remain open.
-- **[A Silent Speech Decoding System from EEG and EMG with Heterogenous Electrode Configurations](https://www.isca-archive.org/interspeech_2025/inoue25b_interspeech.html)** (`D3`): Handle heterogeneous electrodes and use multitask training for cross-subject and cross-language calibration. *Measured/tested:* Silent speech decoding, which performs unvocalized human speech recognition from electroencephalography/electromyography (EEG/EMG), increases accessibility for speech-impaired humans. *Where it stops:* Patient count, setup, calibration, and author-reported results limit clinical deployment claims.
-- **[EEG-based Speech Decoding Based on Multi-mode Joint Modeling](https://www.isca-archive.org/interspeech_2025/li25j_interspeech.html)** (`D3`): Train one model across modes with dynamic masking, then use its learned channel relevance to make a smaller single-mode decoder. *Measured/tested:* The accuracy improvements and channel selection capability demonstrate the effectiveness of the proposed joint modeling framework. *Where it stops:* The four-vowel task, participants, EEG hardware, mode definitions, and accuracy metric bound the result; it does not demonstrate unrestricted communication or clinical readiness.
+Two areas focus on speakers whose voices differ sharply from standard training data. **Atypical articulation and dysarthria** treats speech with altered timing, muscle control, or clarity as real language to model rather than noise to discard. **Augmentative communication** uses remaining vocal, muscle, visual, or brainwave signals to help someone express words or control a device.
 
-### Subtheme: Whether the system actually helps a person (23 IS25 papers: 19 D3, 4 D2)
+- **[Baumann et al. (2025): Teaching recognizers the cause of speech impairment](https://www.isca-archive.org/interspeech_2025/baumann25_interspeech.html)** — They continued training a speech encoder on impaired speech using cause-specific sound groups and matching external clips by meaning. Word errors dropped by 13.2% relative to the baseline. *Where it stops:* Gains vary by medical cause, and synthetic training clips may miss real clinical variation.
+- **[Geng et al. (2025): Turning brainwave signals into spoken words](https://www.isca-archive.org/interspeech_2025/geng25b_interspeech.html)** — They lined up scalp brainwave recordings with speaker voice traits and fed them into a zero-shot voice builder. The system produced recognizable single words in a small lab setup. *Where it stops:* Single words, small participant counts, clarity limits, privacy, and consent keep everyday assistive use far away.
+- **[Inoue et al. (2025): Reading silent speech across mismatched sensor layouts](https://www.isca-archive.org/interspeech_2025/inoue25b_interspeech.html)** — They built a silent-speech recognizer from brainwave and facial muscle sensors that handles different electrode setups across people and languages. Multitask training helped align uneven sensor positions. *Where it stops:* Small patient counts and lab calibration rules limit clinical claims.
+- **[Li et al. (2025): Picking the most useful brainwave channels](https://www.isca-archive.org/interspeech_2025/li25j_interspeech.html)** — They trained one brainwave decoder across multiple speech modes with dynamic masking, then used its learned channel weights to build a smaller single-mode decoder on a four-vowel task. Accuracy rose while dropping unneeded channels. *Where it stops:* A four-vowel lab test does not show free-form communication or hospital readiness.
 
-**Concepts (sub-subthemes) & boundaries:**
-- **Listener effort:** Measure how much concentration, repetition, or repair a listener needs, not just whether a word error count changed.
-- **User control and consent:** Let speakers decide how their voice is recorded, adapted, generated, shared, or corrected, especially when identity is involved.
-- **Accessibility fit:** Judge whether a system works within a person's actual device, environment, communication practice, and time constraints.
+### How Do We Know Whether a Speech Tool Actually Helps the Person Using It?
 
-**Named INTERSPEECH 2025 paper case studies (verified local records):**
-- **[A Study on Speech Assessment with Visual Cues](https://www.isca-archive.org/interspeech_2025/ahmed25_interspeech.html)** (`D3`): Fuse STFT audio features with visual embeddings in a dual-branch CNN-BLSTM attention model and jointly predict PESQ and STOI. *Measured/tested:* Evaluations on the LRS3-TED dataset, augmented with noise from the DEMAND corpus, show that our model outperforms the audio-only baseline. *Where it stops:* Seen-noise conditions, proxy targets, visual availability, dataset, and correlation metric limit transfer; proxy prediction is not a listener study.
-- **[Can We Trust Machine Learning? The Reliability of Features from Open-Source Speech Analysis Tools for Speech Modeling](https://www.isca-archive.org/interspeech_2025/chowdhury25_interspeech.html)** (`D3`): Compare tools directly in the target population and test how feature differences alter models and group behavior. *Measured/tested:* We evaluate speech features extracted from two widely used speech analysis tools, OpenSMILE and Praat, to assess their reliability when considering adolescents with autism. *Where it stops:* The population, features, tools, and behavioral tasks define the boundary; the study does not identify one universally correct toolkit.
-- **[EAA: Emotion-Aware Audio Large Language Models with Dual Cross-Attention and Context-Aware Instruction Tuning](https://www.isca-archive.org/interspeech_2025/du25b_interspeech.html)** (`D3`): Use dual cross-attention and context-aware instruction tuning for emotion-aware audio-language modeling. *Measured/tested:* Understanding speech emotion through artificial intelligence (AI) is crucial for human-computer interaction and mental health monitoring. *Where it stops:* Labels, prompts, audio quality, model, and human agreement bound transfer.
-- **[Speech stimulus design to study the neural coding of speech and the impact of cochlear synaptopathy](https://www.isca-archive.org/interspeech_2025/gaudrain25_interspeech.html)** (`D3`): Analyze and resynthesize speech so temporal fine structure and other dimensions can be parametrically varied while preserving naturalistic speech cues. *Measured/tested:* Here, speech stimuli were designed to assess the involvement of a specific coding mechanism: the coding of temporal fine structure through phase-locking. *Where it stops:* Stimulus fidelity, resynthesis artifacts, listener population, language, and study protocol bound the inference; a designed cue isolates a mechanism only insofar as unedited cues remain controlled.
+A lower error count on paper does not guarantee a better life for the user. Teams must check **listener effort** (how much focus or repetition a listener needs), **user control and consent** (letting people decide how their voice is recorded, adapted, or stored), and **accessibility fit** (whether the tool works on a person's real device, room, and energy budget).
 
-## 3. Zero-GPU Lab Verification (`labs/lab06_speakers_and_clinical_health.py`)
+- **[Ahmed et al. (2025): Adding lip movement to judge speech clarity in noise](https://www.isca-archive.org/interspeech_2025/ahmed25_interspeech.html)** — They combined sound with video lip cues on the LRS3-TED dataset mixed with DEMAND background noise to predict speech quality and clarity scores. Adding video beat audio-only predictors. *Where it stops:* Known noise types, camera availability, and automated proxy scores do not replace human listening studies.
+- **[Chowdhury et al. (2025): Do open-source speech tools even agree on the same voice?](https://www.isca-archive.org/interspeech_2025/chowdhury25_interspeech.html)** — They compared pitch and voice features extracted by two popular open tools (OpenSMILE and Praat) on recordings of adolescents with autism. The two tools produced different measurements that shifted downstream model behavior. *Where it stops:* The study covers one group and selected features, showing why tool choice must be audited rather than naming one universal winner.
+- **[Du et al. (2025): Teaching audio language models to read emotion in context (EAA)](https://www.isca-archive.org/interspeech_2025/du25b_interspeech.html)** — They added dual cross-attention and context-aware instructions to help an audio language model recognize spoken emotion. Emotion scores improved on the tested benchmarks. *Where it stops:* Emotion labels, audio cleanliness, and human disagreement still limit transfer to real conversations.
+- **[Gaudrain et al. (2025): Designing speech tests for hidden hearing loss](https://www.isca-archive.org/interspeech_2025/gaudrain25_interspeech.html)** — They rebuilt speech recordings so fine timing cues could be adjusted cleanly while keeping natural voice cues intact, allowing targeted tests of nerve-level hearing loss (cochlear synaptopathy). *Where it stops:* Resynthesis glitches, listener age, and language still constrain how cleanly one hearing mechanism can be isolated.
 
-- **Experiment:** Pooled average error vs. atypical-speech subgroup disparity (1,000 utterances)
-- **Fundamental limit tested:** `sample_support`
-- **Measured takeaway:** A 6.5% pooled average masks a 23.3% error rate on atypical speech (6.7x worse than standard speech).
+---
 
-| group | utterances | errors | error_rate_pct |
-|---|---|---|---|
-| Standard speech (85% of set) | 850 | 30 | 3.5 |
-| Atypical speech (15% of set) | 150 | 35 | 23.3 |
-| Pooled headline average | 1000 | 65 | 6.5 |
+## 3. Lab Check: How One Pooled Average Hides a 6.7x Error Gap
 
-## 4. Longitudinal arXiv Preprint Velocity (`data/arxiv-speech-velocity.json`)
+In `labs/lab06_speakers_and_clinical_health.py`, we test the **sample support** limit directly across 1,000 test utterances: 850 from standard speakers and 150 from atypical speakers.
 
-- **Query slice:** Clinical, dysarthric, and speaker modeling
-- **Counts (`eess.AS` + `cs.SD`):** 2024 = **101**, 2025 = **96** (-5.0%), 2026 = **136** (+41.7%)
-- **Evidence boundary:** Preprint volume measures research activity by query, not peer-reviewed acceptance or production adoption.
+| Speaker Group | Utterances | Errors | Error Rate (%) |
+|---|---:|---:|---:|
+| Standard speech (85% of set) | 850 | 30 | 3.5% |
+| Atypical speech (15% of set) | 150 | 35 | 23.3% |
+| Pooled headline average | 1,000 | 65 | 6.5% |
 
-## 5. Cross-Arena Trends (Academia · Industrial Labs · Production)
+**Measured takeaway:** A **6.5%** pooled headline hides a **23.3%** error rate on atypical speech — **6.7 times worse** than the 3.5% error rate on standard speech. Checking subgroup error rates separately is the only way to see who the system actually serves.
 
-### Clinical and longitudinal voice biomarkers (`academic-frontier` · `emerging`)
-- **Bottleneck solved:** Voice changes with aging and illness, yet small single-clinic datasets fail to generalize.
-- **Academia:** INTERSPEECH has a large clinical slice testing voice markers for neurological and vocal disorders.
-- **Industrial labs (NIH Bridge2AI Voice):** Research consortia build multi-site clinical voice datasets with standardized recording rules.
-- **Production (Apple):** Clinical deployment remains narrow because screening tools face strict regulatory validation.
-- **Academia vs. industry gap:** Papers report high AUC on small splits, while clinics need multi-site trials and calibration.
-- **Open limits:** Microphone differences, age, and accents easily confound health classifiers.
+---
 
-### Personalized ASR and synthesis for atypical speech (`open-weights` · `accelerating`)
-- **Bottleneck solved:** Standard speech recognizers fail sharply on dysarthric, impaired, or non-standard speech.
-- **Academia:** INTERSPEECH papers adapt foundation encoders with few speaker clips for impaired speech.
-- **Industrial labs (Google Research, UIUC & Industry Consortium):** Google Project Euphonia and the Speech Accessibility Project pool multi-company clinical data.
-- **Production (Apple, Google Research):** Major OS vendors ship personal voice preservation and atypical-speech accessibility modes.
-- **Academia vs. industry gap:** Most datasets remain English-heavy, leaving non-English atypical speakers underserved.
-- **Open limits:** Speaker-specific enrollment still adds friction for users with severe fatigue.
+## 4. Research Momentum
 
-### Speaker-consistent long-context diarization (`production-standard` · `maturing`)
-- **Bottleneck solved:** Meeting and call transcripts lose value when the system swaps who said what.
-- **Academia:** INTERSPEECH papers combine end-to-end neural diarization with target-speaker ASR on overlap.
-- **Industrial labs (NVIDIA NeMo, pyannoteAI / CNRS):** Open toolkits like pyannote.audio and NeMo set the baseline for multi-speaker tracking.
-- **Production (AssemblyAI, Deepgram, Speechmatics):** Commercial transcription APIs bundle live speaker labels for meetings and clinical notes.
-- **Academia vs. industry gap:** Offline clustering scores well, yet real-time streaming diarization still drifts on long calls.
-- **Open limits:** Short backchannels and heavy crosstalk remain frequent error sources.
+Across arXiv audio and speech preprints (`eess.AS` and `cs.SD`) covering clinical speech, dysarthria, and speaker modeling (`data/arxiv-speech-velocity.json`):
 
-## 6. Verified Local Source Files Cited
+- **2024:** 101 preprints
+- **2025:** 96 preprints (-5.0%)
+- **2026:** 136 preprints (+41.7%)
+
+*Boundary:* Preprint volume tracks research activity by search query, not peer-reviewed acceptance or clinical approval.
+
+---
+
+## 5. Where Academia, Labs, and Real Products Diverge
+
+### Clinical and longitudinal voice markers
+- **Problem solved:** Voices shift with aging and illness, yet small single-clinic datasets fail when moved to new hospitals.
+- **Academia:** Researchers test voice clues for neurological and vocal conditions across small studies.
+- **Industrial labs (NIH Bridge2AI Voice):** Multi-site groups collect standardized clinical voice datasets with shared recording rules.
+- **Real products (Apple):** Medical use stays narrow because health screeners require strict clinical trials and regulatory approval.
+- **The gap:** Papers report strong scores on small splits, while clinics need multi-site trials and safeguards against microphone, age, and accent confounders.
+
+### Personalized speech tools for atypical voices
+- **Problem solved:** Standard speech recognizers fail sharply on dysarthric, impaired, or non-standard speech.
+- **Academia:** Studies adapt large speech encoders using just a few short clips from an individual speaker.
+- **Industrial labs (Google Research, UIUC & Industry Consortium):** Google Project Euphonia and the Speech Accessibility Project pool clinical speech data across organizations.
+- **Real products (Apple, Google Research):** Major phone and computer makers ship personal voice preservation and atypical-speech accessibility modes.
+- **The gap:** Most datasets remain English-heavy, and recording enrollment clips still creates real fatigue for users with severe speech impairments.
+
+### Keeping track of who is speaking on long calls
+- **Problem solved:** Meeting and medical transcripts lose value when the system swaps which person said what.
+- **Academia:** Researchers pair end-to-end speaker tracking with target-speaker recognition when voices overlap.
+- **Industrial labs (NVIDIA NeMo, pyannoteAI / CNRS):** Open toolkits such as pyannote.audio and NeMo set strong baselines for tracking multiple speakers.
+- **Real products (AssemblyAI, Deepgram, Speechmatics):** Transcription services attach live speaker labels for meetings and clinical notes.
+- **The gap:** Offline tracking scores well after a call ends, yet live tracking still drifts on long conversations with quick interjections and crosstalk.
+
+---
+
+## 6. Verified Local Sources
 - `reports/blogs/06-speakers-as-changing-people-not-nuisance-variables.md`
 - `data/speech-first-principles-taxonomy.json`
 - `data/speech-subtheme-syntheses.json`

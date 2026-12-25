@@ -1,25 +1,25 @@
-# Why can a voice lock pass a clean lab test and still let fakes through on a phone call? — Clean Companion Writeup
+# Why a Fake-Voice Detector That Passes in the Lab Fails on a Real Phone Call
 
 > **Domain:** `speech-conferences-2026` · **Fundamental Limit:** `incentive_or_proxy_gap` · **Status:** `draft_awaiting_meaning_review`
 
 ## 1. Plain-Language Takeaway
-**Puzzle:** Why can a voice lock pass a clean lab test with flying colors and still let fakes through on a real phone call?
+**Puzzle:** Why can a fake-voice detector pass a clean lab test at 1.15% error and still let fakes through on a real phone call?
 
-A lab score only tests one calm room and one fixed setting. Phone lines squeeze and bend the audio, shifting every score away from the lock's cutoff. Trusting one clean test hides real harm. If real phone calls sounded identical to clean studio recordings and attackers never changed tools, one clean test would predict live safety.
+A lab score only measures one quiet room and one fixed cutoff. Phone networks squeeze and distort audio, shifting real and fake scores away from that cutoff. Trusting one clean test hides real harm to callers. If real phone calls sounded identical to studio recordings and attackers never updated their tools, one clean test would predict live safety.
 
 ## 2. 5-Rung Why-Ladder
-1. **What changed:** Evaluation shifts from one offline average to task-aligned metrics and codec-shift tests. Teams also add audio watermarks and audit trails.
-2. **Why it helps:** Testing under real channel shift catches calibration breaks early. Tying scores to human harm exposes proxy gaming before callers are affected.
-3. **Why that matters:** A single lab score is only a proxy for real-world usefulness. When teams optimize the proxy alone, real callers hit uncalibrated thresholds, slow hardware, and voice-cloning abuse.
-4. **Simple picture:** Imagine judging a car only by its top speed on a flat track. That one number misses whether the brakes work in rain or whether the trunk fits groceries.
-5. **What would disprove it:** Deploy a clean-lab threshold onto compressed phone lines. If false-accept and false-reject rates stay unchanged, the proxy gap is disproved.
+1. **What changed:** Speech teams move from one offline average to task-aligned checks, phone-compression stress tests, audio watermarks, and clear audit trails.
+2. **Why it helps:** Testing under real phone compression catches cutoff drift early. Tying scores to real caller harm exposes shortcut gaming before users are locked out or defrauded.
+3. **Why that matters:** A single lab score is only a proxy for real safety. When teams chase the lab number alone, live callers hit broken cutoffs, slow hardware, and voice-cloning abuse.
+4. **Real situation:** A bank's fake-voice detector scores 1.15% equal error on clean studio clips at cutoff 0.01. On compressed phone calls at that same cutoff, false accepts jump to 4.6% and real callers get blocked 8.3% of the time.
+5. **What would show this is wrong:** Run a clean-lab cutoff on compressed phone audio without recalibrating. If false-accept and false-reject rates stay unchanged, the lab-to-phone proxy gap does not exist.
 
-## 3. Analogy & Where It Breaks
-- **Familiar example:** A smoke alarm tested only with a match in a still hallway: the test score looks great, yet kitchen steam and hallway drafts make it fail in daily life.
-- **Where it breaks:** Kitchen steam is accidental, whereas voice-cloning attackers actively adapt to beat passive detectors, pushing real systems toward watermarks and consent checks.
+## 3. Real Speech Case & Where It Stops
+- **Real speech case:** A caller phones their bank from a noisy street using a cellular network that compresses voice audio. The voice lock flags their compressed voice as suspicious and blocks account access.
+- **Where this case stops:** Recalibrating for phone lines fixes accidental channel shift, yet active attackers still adapt to beat passive detectors. High-stakes calls also need audio watermarks, speaker consent checks, and backup verification.
 
 ## 4. Active-Recall Transfer Check
-- **Scenario:** A bank's voice-spoof lock achieves 1.9% equal error on clean studio clips at threshold 0.01. Deployed on compressed phone calls with the same threshold, false accepts jump to 7.6% and false rejects to 8.4%. What failed, and how should the bank respond?
+- **Scenario:** A bank's fake-voice lock achieves 1.15% equal error on clean studio clips at cutoff 0.01. On compressed phone calls using the same cutoff, false accepts jump to 4.6% and false rejects jump to 8.3%. What failed, and how should the bank respond?
 - **Question:** *Predict what breaks and name the missing first-principles guard.*
-- **Strong answer:** Identifies score-distribution shift under phone compression (proxy gap between clean lab and live channel) and recommends in-domain recalibration, channel-shift stress tests, and multi-factor fallback rather than trusting clean EER.
-- **Common misconception:** Assumes 1.9% lab error guarantees 1.9% error on live phone lines.
+- **Strong answer:** Identifies score shift under phone compression (the gap between clean lab tests and live calls) and requires live-channel recalibration, compression stress tests, and backup verification rather than trusting clean equal error.
+- **Common misconception:** Assumes 1.15% clean lab error guarantees 1.15% error on live phone lines.

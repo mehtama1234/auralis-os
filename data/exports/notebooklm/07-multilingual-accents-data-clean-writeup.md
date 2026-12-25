@@ -1,25 +1,25 @@
-# Why can self-training make a speech tool worse for regional accents while average scores rise? — Clean Companion Writeup
+# Why a System Trained on Millions of Hours Still Breaks When You Switch Languages Mid-Sentence
 
 > **Domain:** `speech-conferences-2026` · **Fundamental Limit:** `sample_support` · **Status:** `draft_awaiting_meaning_review`
 
 ## 1. Plain-Language Takeaway
-**Puzzle:** Why can automatic self-training make a speech tool worse for regional accents even while its average accuracy goes up?
+**Puzzle:** Why can automatic self-training make a speech tool worse for regional accents and bilingual speakers even while its overall accuracy goes up?
 
-To avoid bad guesses, self-training drops clips the model feels unsure about. Because the model is already less sure on regional accents, a strict filter drops those voices first. The next round trains mostly on standard voices and becomes less fair. If the starting model were equally confident and accurate on every accent, a strict filter would keep every group evenly.
+To avoid wrong guesses, self-training drops unlabeled clips when the model feels unsure. Because the starting model is already less certain on regional accents and mixed-language sentences, a strict cutoff throws those voices away first. The next training round sees mostly standard voices and widens the gap. If the starting model were equally accurate on every accent, a strict filter would keep every group evenly.
 
 ## 2. 5-Rung Why-Ladder
-1. **What changed:** Multilingual pipelines pair cross-language sharing with accent-aware data checks. They stop copying English recipes or blindly filtering unlabeled clips.
-2. **Why it helps:** Checking which accents survive data filtering prevents self-training loops from throwing away regional voices and amplifying majority-accent bias.
-3. **Why that matters:** Labeled audio is heavily concentrated in a few prestige varieties. When sparse languages rely on self-training, strict confidence filters starve rare accents of training samples.
-4. **Simple picture:** Imagine a teacher who only grades homework that looks neat and familiar. Soon the class's example binder contains only one handwriting style, and everyone else gets left behind.
-5. **What would disprove it:** Raise a self-training filter from 0.50 to 0.90. If regional and standard accents survive at equal rates, filtering does not shrink support.
+1. **What changed:** Multilingual teams pair cross-language sharing with accent-aware data audits instead of copying English recipes or blindly filtering unlabeled audio.
+2. **Why it helps:** Tracking which accents survive filtering stops self-training loops from discarding regional speakers and amplifying majority-accent bias.
+3. **Why that matters:** Labeled speech data concentrates heavily in a few prestige varieties. When sparse languages rely on self-training, strict confidence cutoffs starve regional accents of training support.
+4. **Real situation:** A speech team filters 1,000 unlabeled clips with a 0.90 confidence cutoff. Label accuracy rises from 85.2% to 98.7%, yet regional-accent clips fall from 28.7% down to 2.6% of the kept data.
+5. **What would show this is wrong:** Raise a self-training confidence cutoff from 0.50 to 0.90 across mixed regional accents. If regional and standard accents survive at equal rates, filtering does not shrink sample support.
 
-## 3. Analogy & Where It Breaks
-- **Familiar example:** A music radio station that only replays songs listeners already recognize: the skip rate drops, yet local bands get pushed off the air completely.
-- **Where it breaks:** Radio taste is subjective, whereas speech recognition needs accurate ground-truth transcripts—so lowering the filter too far genuinely lets noisy wrong labels poison training.
+## 3. Real Speech Case & Where It Stops
+- **Real speech case:** A Spanish-English bilingual caller switches languages mid-sentence while asking customer support about a delayed package, and the recognizer locks onto English rules and mangles the Spanish words.
+- **Where this case stops:** Simply lowering the confidence filter too far lets genuinely wrong auto-labels poison training. Teams still need balanced human transcripts and per-accent accuracy checks.
 
 ## 4. Active-Recall Transfer Check
-- **Scenario:** A team expands a sparse-language recognizer using 1,000 unlabeled clips (70% capital-city accent, 30% rural accent). Setting a 0.90 confidence filter raises label accuracy to 95%, but rural clips drop to 12% of kept data. What should the team change?
+- **Scenario:** A team expands a low-resource recognizer using 1,000 unlabeled clips (70% capital-city accent, 30% rural accent). Setting a 0.90 confidence filter lifts label accuracy to 95%, yet rural clips drop to 12% of kept data. What should the team change?
 - **Question:** *Predict what breaks and name the missing first-principles guard.*
-- **Strong answer:** Identifies the precision-vs-coverage trade-off and proposes accent-stratified thresholds, targeted human labeling for rural clips, or uncertainty-aware sampling so rural sample support does not collapse.
-- **Common misconception:** Keeps the 0.90 filter because 95% label accuracy looks cleaner overall.
+- **Strong answer:** Identifies the accuracy-versus-coverage trade-off and adds accent-stratified cutoffs, targeted human labeling for rural clips, or uncertainty-aware sampling so rural support does not collapse.
+- **Common misconception:** Keeps the 0.90 filter because 95% overall label accuracy looks cleaner.

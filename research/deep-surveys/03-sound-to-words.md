@@ -1,115 +1,135 @@
-# Deep Survey 3/8: From sound to words and structured speech
+# Why a 90%-Accurate Transcript Can Still Scramble a Medicine Name and Dose
 
-> **Theme ID:** `recognition-and-alignment` · **INTERSPEECH 2025 placements:** 142 (55 D3 full-paper) · **Primary local essay:** `reports/blogs/03-from-sound-to-words-and-structured-speech.md`
+> **Lecture 3 of 8** · **Theme ID:** `recognition-and-alignment` · **Fundamental Limit:** Missing physical information
 
-## 1. First-Principles Problem & Tradeoff
+## 1. The Everyday Puzzle
 
-- **Core question:** How does a system turn a continuous acoustic stream into the words, boundaries, and disfluencies a user meant?
-- **Ordinary problem:** Speech has no visible spaces between words, and pronunciation, speed, accent, noise, and hesitation vary even when the intended sentence is the same.
-- **Failed shortcut:** Matching each sound to a fixed dictionary pronunciation or treating the utterance as already segmented fails on coarticulation, new words, and disfluency.
-- **Recurring move:** Infer a sequence of linguistic units while allowing uncertainty about boundaries, pronunciation, context, and what should be preserved.
-- **Core tradeoff:** A fluent transcript can be easier to read but less faithful to what was said, including omissions, hesitation, or uncertainty.
+A clinic tests two dictation tools on the exact same 20-word doctor note. Both tools make 2 mistakes, so both earn the exact same 90% accuracy score.
 
-## 2. Subthemes, Concepts & Named INTERSPEECH 2025 Paper Case Studies
+Tool A drops two harmless pauses ("um" and "uh"). Tool B keeps every filler word but turns the drug name and dose into the wrong prescription. On a standard scorecard, both systems look tied. In a real hospital, one is safe and the other is dangerous.
 
-| Subtheme | IS25 Reviewed | D3 Full-Paper | D2 Abstract | Mapped Concepts |
-|---|---:|---:|---:|---|
-| **Learning reusable sound units** (`acoustic-unit-learning`) | 46 | 14 | 32 | Acoustic-to-token mapping, Learned speech units |
-| **Allowing different realizations of words** (`pronunciation-and-variation`) | 16 | 5 | 11 | Pronunciation variation |
-| **Locating units in time** (`boundaries-and-alignment`) | 37 | 13 | 24 | Temporal alignment, Disfluency and event preservation |
-| **Using context without inventing words** (`context-and-open-vocabulary`) | 43 | 23 | 20 | Long-context decoding, Domain and context biasing, Speaker adaptation, Open-vocabulary recognition |
+Speech has no visible spaces between words. Your mouth blends neighboring sounds together, and your speed, accent, and hesitations change every time you repeat the exact same sentence.
 
-### Subtheme: Learning reusable sound units (46 IS25 papers: 14 D3, 32 D2)
+**Why simple shortcuts fail:** Cutting audio at silent gaps and matching each chunk to a fixed dictionary breaks immediately on fast talk, blended endings, new names, and natural hesitations.
 
-**Concepts (sub-subthemes) & boundaries:**
-- **Acoustic-to-token mapping:** The system scores candidate symbol sequences against the observed sound and chooses or represents alternatives rather than reading words directly from samples.
-- **Learned speech units:** Predicting or grouping parts of unlabeled audio can provide reusable units before a task-specific word recognizer is trained.
+**The core move:** Score whole sequences of speech units together while staying flexible about where words start, how people pronounce them, and which rare words belong to the current topic.
 
-**Named INTERSPEECH 2025 paper case studies (verified local records):**
-- **[Bridging ASR and LLMs for Dysarthric Speech Recognition: Benchmarking Self-Supervised and Generative Approaches](https://www.isca-archive.org/interspeech_2025/aboeitta25_interspeech.html)** (`D3`): Benchmark CTC, Whisper, and LLM-enhanced decoders, including bridge networks and a Q-Former that connects Whisper acoustic features to Vicuna for context-aware decoding. *Measured/tested:* This study systematically benchmarks these models with different decoding strategies, including CTC, seq2seq, and LLM-enhanced decoding (BART, GPT-2, Vicuna). *Where it stops:* Dataset splits, severity labels, model scale, decoding prompts, and WER limit the claim; lower WER does not prove faithful preservation of disfluencies or speaker intent.
-- **[HuBERT-VIC: Improving Noise-Robust Automatic Speech Recognition of Speech Foundation Model via Variance-Invariance-Covariance Regularization](https://www.isca-archive.org/interspeech_2025/ahn25_interspeech.html)** (`D3`): Add variance, invariance, and covariance constraints during HuBERT pretraining. *Measured/tested:* Noise robustness in speech foundation models (SFMs) has been a critical challenge, as most models are primarily trained on clean data and experience performance degradation when the models are exposed to noisy speech. *Where it stops:* MUSAN, SNR choices, HuBERT, and LibriSpeech bound the result; real conversational noise is not established.
-- **[Analysis of Semantic and Acoustic Token Variability Across Speech, Music, and Audio Domains](https://www.isca-archive.org/interspeech_2025/ashihara25_interspeech.html)** (`D3`): Compare acoustic codec tokens and semantic speech tokens across domains using rank-frequency distributions, perplexity, and token usage patterns. *Measured/tested:* Using up to 1,000 held-out samples per speech, music, and sound domain, the study compares semantic and acoustic token distributions from HuBERT, EnCodec, and DAC. It evaluates rank-frequency/power-law behavior, N-gram language-model perplexity, normalized cross-entropy predictability, and… *Where it stops:* The analysis supports representation observations, not a universal optimal token design or downstream task improvement.
-- **[From Weak Labels to Strong Results: Utilizing 5,000 Hours of Noisy Classroom Transcripts with Minimal Accurate Data](https://www.isca-archive.org/interspeech_2025/attia25_interspeech.html)** (`D3`): Pretrain on weak transcripts, then fine-tune on accurate data so broad coverage supplies structure and gold data corrects its errors. *Measured/tested:* Synthetic corruption experiments fine-tune Robust-wav2vec2 with deletion, misspelling, sound-alike, repetition, and timestamp corruption at 25/50/75/100% mixed with clean transcripts, then fine-tune with 10 minutes of precise data. A real-world NCTE classroom case uses 5,235 hours, 17 gold… *Where it stops:* Classroom domain, weak-label generation, gold-data size, transcript quality, and WER protocol bound the result; weak supervision can still reproduce systematic omissions or speaker bias.
+**The hard tradeoff:** A smooth, polished transcript is easy to read, yet polishing can hide hesitations, overwrite rare names with common words, and mask real uncertainty.
 
-### Subtheme: Allowing different realizations of words (16 IS25 papers: 5 D3, 11 D2)
+---
 
-**Concepts (sub-subthemes) & boundaries:**
-- **Pronunciation variation:** The same word can have reductions, substitutions, or accent-specific realizations, so recognition must allow more than one acoustic path.
+## 2. Four Core Puzzles in Turning Sound Into Words
 
-**Named INTERSPEECH 2025 paper case studies (verified local records):**
-- **[Mixture of LoRA Experts for Low-Resourced Multi-Accent Automatic Speech Recognition](https://www.isca-archive.org/interspeech_2025/bagat25_interspeech.html)** (`D3`): Keep several small accent-specific adapters and let the system combine them, with or without knowing the accent. *Measured/tested:* Our experiments, conducted using Whisper on the L2-ARCTIC corpus, demonstrate significant improvements in Word Error Rate compared to regular LoRA and full fine-tuning when the accent is unknown. *Where it stops:* The result is tied to L2-ARCTIC, its accent set, Whisper, and routing assumptions; spontaneous speech and accents outside the corpus remain open.
-- **[CHSER: A Dataset and Case Study on Generative Speech Error Correction for Child ASR](https://www.isca-archive.org/interspeech_2025/balajishankar25_interspeech.html)** (`D3`): Create a large hypothesis-to-reference dataset for children and learn a generative correction model whose errors can be inspected by type. *Measured/tested:* Automatic Speech Recognition (ASR) systems struggle with child speech due to its distinct acoustic and linguistic variability and limited availability of child speech datasets, leading to high transcription error rates. *Where it stops:* The corpus, languages, ASR hypotheses, and correction model bound the result; preserving clinically meaningful disfluencies outside these settings remains open.
-- **[SardinianVoxes: A Speech Recognition Dataset for the Sardinian Languages](https://www.isca-archive.org/interspeech_2025/carta25_interspeech.html)** (`D3`): Build a reproducible audio-text corpus with explicit variety annotation and evaluate both pretrained and fine-tuned recognizers across varieties. *Measured/tested:* First, we present the design and implementation of a reproducible pipeline that led to the preparation of SardinianVoxes, an audio-text dataset comprising approximately 170 hours of transcribed speech, carefully annotated to reflect the internal linguistic diversity of Sardinian. *Where it stops:* The reported resource, varieties, transcription quality, and benchmark models bound the claim; future collection and independent use are still needed.
-- **[Using Neurogram Similarity Index Measure (NSIM) to Model Hearing Loss and Cochlear Neural Degeneration](https://www.isca-archive.org/interspeech_2025/cheema25_interspeech.html)** (`D3`): Compare modeled auditory-nerve neurograms with a Neurogram Similarity Index and relate the measure to phoneme recognition and simulated cochlear neural degeneration. *Measured/tested:* Specifically study 1, shows that NSIM can be used to map performance of individuals with hearing loss on phoneme recognition task with reasonable accuracy. *Where it stops:* Auditory-periphery model, task, simulations, participant data, and mapping assumptions bound clinical interpretation; a candidate biomarker is not a validated diagnosis.
+### Why Software Learns Sound Building Blocks Before Whole Words
+*Subtheme: Learning reusable sound units*
 
-### Subtheme: Locating units in time (37 IS25 papers: 13 D3, 24 D2)
+Two foundational ideas bridge raw audio and written text:
+- **Acoustic-to-token mapping:** Software never reads finished words straight off an air wave. It scores candidate sequences of small sound tokens against the audio and keeps track of plausible alternatives.
+- **Learned speech units:** Grouping patterns inside huge pools of unlabeled audio builds reusable sound units before a recognizer ever learns a specific task.
 
-**Concepts (sub-subthemes) & boundaries:**
-- **Temporal alignment:** Align an audio timeline with words, phones, or labels so duration and position can be measured rather than treating the utterance as an unordered bag.
-- **Disfluency and event preservation:** Represent pauses, repetitions, repairs, laughter, and overlap when those events are part of the communication or the clinical signal.
+**What researchers tested at INTERSPEECH 2025:**
+- **[Benchmarking Speech Recognizers on Slurred Medical Speech](https://www.isca-archive.org/interspeech_2025/aboeitta25_interspeech.html):** Standard transcribers fail sharply when muscle conditions make speech slurred or slow. Researchers compared direct sound-to-text decoders, Whisper, and language-model-assisted decoders connected to acoustic features on dysarthric speech. Lower word-error scores still stay tied to those datasets and do not guarantee that meaningful pauses or speaker intent survived.
+- **[HuBERT-VIC (Noise-Resilient Speech Recognition Study)](https://www.isca-archive.org/interspeech_2025/ahn25_interspeech.html):** Speech foundation models trained mostly on clean read audio drop sharply when real background noise enters. Researchers added statistical balance rules during pretraining so noisy and clean versions of the same speech stay aligned. Evidence stays bounded to LibriSpeech and synthetic noise datasets, not live street or office talk.
+- **[Comparing Sound Tokens Across Speech, Music, and Everyday Audio](https://www.isca-archive.org/interspeech_2025/ashihara25_interspeech.html):** Do speech tokens behave differently from music or sound-effect tokens inside modern audio models? Testing up to 1,000 held-out clips per domain across HuBERT, EnCodec, and DAC, researchers measured how evenly and predictably each token set is used. The study maps how current tokens behave rather than picking one universal token design.
+- **[Training on 5,000 Hours of Messy Classroom Transcripts](https://www.isca-archive.org/interspeech_2025/attia25_interspeech.html):** Perfectly edited transcripts are rare in noisy schools, while rough transcripts are plentiful. Researchers tested corrupted labels at 25% to 100% error rates—plus 5,235 hours of real classroom audio paired with just 17 hours of verified transcripts—showing broad messy data builds structure that tiny clean sets can correct. Systematic omissions and speaker bias from rough labels still remain a risk.
 
-**Named INTERSPEECH 2025 paper case studies (verified local records):**
-- **[WhisperD: Dementia Speech Recognition and Filler Word Detection with Whisper](https://www.isca-archive.org/interspeech_2025/akinrintoyo25_interspeech.html)** (`D3`): Fine-tune Whisper on DementiaBank and an in-house dataset, explicitly evaluating filler inclusion and F1 as well as WER. *Measured/tested:* In this work, we fine-tune Whisper with the open-source dementia speech dataset (DementiaBank) and our in-house dataset to improve its word error rate (WER). *Where it stops:* The dataset is 11.39 hours, some audio is mumbled or unintelligible, and diagnostic or clinical benefit is not established by ASR scores alone.
-- **[ASR-based segmentation for the analysis of larger child-speech datasets: Performance evaluation on vowels from Australian-English speaking children aged 4 to 11 years](https://www.isca-archive.org/interspeech_2025/cai25_interspeech.html)** (`D3`): Compare human-human reliability with manual-versus-Montreal-Forced-Aligner boundaries across child ages and inspect systematic discrepancies. *Measured/tested:* Annotation of segment boundaries in child speech presents a persistent challenge, particularly with large-scale datasets. *Where it stops:* The evidence is tied to the tested vowels, ages, language variety, and annotators; it supports semi-automatic caution rather than universal aligner failure.
-- **[Song Form-aware Full-Song Text-to-Lyrics Generation with Multi-Level Granularity Syllable Count Control](https://www.isca-archive.org/interspeech_2025/chae25_interspeech.html)** (`D3`): Generate complete lyrics conditioned on text and song form while controlling syllable counts at word, phrase, line, and paragraph levels. *Measured/tested:* Song-form-aware lyric generation is evaluated on approximately 340K training, 18K validation, and 10K evaluation samples from Genius Song Lyrics after toxicity filtering. Perplexity, syllable-count deviation, syllable-count error rate, and BERT-S similarity are compared across full, paragraph,… *Where it stops:* Text prompts, song forms, syllable-count rules, dataset construction, and evaluation criteria bound the claim; syllable fit is not the same as singability, musicality, or authorship.
-- **[A semi-automatic pipeline for transcribing and segmenting child speech](https://www.isca-archive.org/interspeech_2025/christodoulidou25_interspeech.html)** (`D3`): Correct the transcript before forced alignment and adapt the acoustic model toward child speech, then compare automatic measurements with manual annotations. *Measured/tested:* This study evaluates both automated transcription (WhisperX) and forced alignment (MFA) in developing a semi-automated pipeline for obtaining acoustic vowel measures from field recordings from 275 children speaking a non-standard, English dialect, Scottish English. *Where it stops:* The 275-child Scottish-English field corpus, manual reference quality, recording conditions, and selected vowel measures bound transfer; alignment quality is not a complete child-speech recognizer evaluation.
+---
 
-### Subtheme: Using context without inventing words (43 IS25 papers: 23 D3, 20 D2)
+### Why One Word Sounds Different Across Accents, Ages, and Languages
+*Subtheme: Allowing different realizations of words*
 
-**Concepts (sub-subthemes) & boundaries:**
-- **Long-context decoding:** Use words and turns before and after a sound to resolve locally ambiguous acoustics, such as homophones or clipped endings.
-- **Domain and context biasing:** Use the meeting topic, contact list, or application vocabulary to raise plausible rare words without changing the audio itself.
-- **Speaker adaptation:** Adjust the acoustic or decoding assumptions to a talker's voice, speaking rate, or pronunciation using a small amount of evidence.
-- **Open-vocabulary recognition:** Handle names, code-switching, jargon, and newly encountered words without requiring a fixed closed list.
+- **Pronunciation variation:** One written word can sound completely different across regions, age groups, and fast casual speech. A useful recognizer must allow multiple sound paths to reach the same word.
 
-**Named INTERSPEECH 2025 paper case studies (verified local records):**
-- **[Domain Adaptation Method and Modality Gap Impact in Audio-Text Models for Prototypical Sound Classification](https://www.isca-archive.org/interspeech_2025/acevedo25_interspeech.html)** (`D3`): Adapt the audio side using representative target-domain sound examples and test transfer across environments. *Measured/tested:* Our domain adaptation technique enhances accuracy across various backgrounds and SNR conditions. *Where it stops:* Sound set, target examples, class construction, and reported accuracy limit open-world claims.
-- **[Spot and Merge: A Hybrid Context Biasing Approach for Rare Word and Out of Vocabulary Recognition](https://www.isca-archive.org/interspeech_2025/agrawal25b_interspeech.html)** (`D3`): Use LoRA adaptation and a spot-and-merge method that detects bias phrases in cross-attention and merges them with ASR output. *Measured/tested:* Unlike existing methods, our approach maintains strong performance even with larger biasing lists, achieving a 1.0% absolute word error rate (WER) reduction on LibriSpeech. *Where it stops:* The in-house data are not independently available in this atlas, and future multilingual/low-resource extension remains open.
-- **[Continuous Learning for Children's ASR: Overcoming Catastrophic Forgetting with Elastic Weight Consolidation and Synaptic Intelligence](https://www.isca-archive.org/interspeech_2025/ahadzi25_interspeech.html)** (`D3`): Protect parameters important for earlier batches with EWC or SI, and compare online checkpoint-selection policies. *Measured/tested:* Using a custom protocol on the MyST corpus, tailored to the online learning setting, we achieve relative word error rate (WER) reductions of 5.21 % with EWC and 4.36 % with SI, compared to the fine-tuning baseline. *Where it stops:* The protocol is simulated from MyST, uses English child speech and Whisper-small, and treats parameter importance as a proxy rather than a privacy guarantee.
-- **[NGPU-LM: GPU-Accelerated N-Gram Language Model for Context-Biasing in Greedy ASR Decoding](https://www.isca-archive.org/interspeech_2025/bataev25_interspeech.html)** (`D3`): Represent n-gram transitions for parallel GPU lookup and inject their scores into greedy decoding for CTC, transducer, and attention models. *Measured/tested:* The proposed approach can eliminate more than 50% of the accuracy gap between greedy and beam search for out-of-domain scenarios while avoiding significant slowdown caused by beam search. *Where it stops:* The results depend on tested ASR architectures, domains, GPU implementation, and author-reported measurements; deployment energy and other hardware remain open.
+**What researchers tested at INTERSPEECH 2025:**
+- **[Mixing Small Accent Adapters for Unknown Accents](https://www.isca-archive.org/interspeech_2025/bagat25_interspeech.html):** Retraining one giant recognizer for every accent wastes compute and breaks when the speaker's accent is unknown ahead of time. Researchers trained small accent-specific adapters inside Whisper and let a router blend them automatically on the L2-ARCTIC corpus, cutting word errors over single adapters and full retraining. Results stay tied to those read accents and leave spontaneous conversation open.
+- **[CHSER: Fixing Child Speech Transcript Errors by Type](https://www.isca-archive.org/interspeech_2025/balajishankar25_interspeech.html):** Children mispronounce words and speak in shorter bursts, causing high transcription errors. Researchers built a large child-speech error-correction dataset so models can learn typical mistakes while letting teams inspect errors by category. Whether correction preserves clinically important speech patterns outside this dataset remains open.
+- **[SardinianVoxes: Building a Multi-Variety Speech Dataset](https://www.isca-archive.org/interspeech_2025/carta25_interspeech.html):** Regional languages with internal dialects are often absent from mainstream speech tools. Researchers released a reproducible pipeline and roughly 170 hours of transcribed Sardinian speech labeled by local variety, benchmarking pretrained and fine-tuned recognizers. Coverage stays bounded to the collected varieties and still needs broader community testing.
+- **[Modeling Hearing Loss Through Auditory-Nerve Patterns](https://www.isca-archive.org/interspeech_2025/cheema25_interspeech.html):** How does inner-ear nerve damage change which speech sounds a listener can tell apart? Researchers compared simulated auditory-nerve patterns against human phoneme recognition in listeners with hearing loss, finding a measurable link in their first study. Model assumptions keep this a research indicator rather than a validated clinical diagnosis.
 
-## 3. Zero-GPU Lab Verification (`labs/lab03_sound_to_words.py`)
+---
 
-- **Experiment:** Identical 10% WER with 0% vs. 100% critical-entity failure
-- **Fundamental limit tested:** `information`
-- **Measured takeaway:** Both transcripts score 10.0% WER (2 edits in 20 words), yet critical-entity error jumps from 0.0% to 100.0%.
+### Why Timing, Pauses, and "Um" Carry Meaning You Cannot Delete
+*Subtheme: Locating units in time*
 
-| case | ref_words | word_edits | wer_pct | critical_entity_error_pct |
-|---|---|---|---|---|
+Two timing tasks matter whenever word order alone is not enough:
+- **Temporal alignment:** Pin every word or vowel to its exact start and end millisecond in the audio so researchers and tools can measure duration and pacing.
+- **Disfluency and event preservation:** Keep pauses, false starts, filler words, laughter, and overlap whenever those events carry social or medical meaning.
+
+**What researchers tested at INTERSPEECH 2025:**
+- **[WhisperD: Keeping Filler Words in Dementia Speech](https://www.isca-archive.org/interspeech_2025/akinrintoyo25_interspeech.html):** Standard dictation tools erase "um" and "uh" to make text look neat, yet those exact hesitations help clinicians track memory changes. Researchers fine-tuned Whisper on 11.39 hours of dementia speech from DementiaBank and an internal set, scoring both word errors and filler-word detection. Small size, mumbled audio, and lack of clinical trials mean transcript scores alone do not establish diagnostic value.
+- **[Checking Automatic Word-Boundary Tools on Young Children](https://www.isca-archive.org/interspeech_2025/cai25_interspeech.html):** Forced aligners mark vowel start and end times automatically, saving hundreds of hours on large child studies. Testing Australian-English children aged 4 to 11, researchers compared human-to-human agreement against automatic aligner marks and mapped where automatic cuts drift. The finding argues for careful human checks rather than trusting automatic cuts blindly.
+- **[Controlling Syllable Counts Across Full Songs](https://www.isca-archive.org/interspeech_2025/chae25_interspeech.html):** Lyrics must match beat counts at the word, line, and verse level all at once. Training on roughly 340,000 filtered song samples (with 18,000 validation and 10,000 test songs), researchers controlled syllable counts across multiple levels of song structure. Hitting an exact syllable count still does not guarantee that a lyric sings naturally or feels musical.
+- **[Semi-Automatic Transcription and Timing for Scottish Children](https://www.isca-archive.org/interspeech_2025/christodoulidou25_interspeech.html):** Field recordings of children speaking non-standard dialects break off-the-shelf alignment pipelines. Using recordings from 275 Scottish-English children, researchers fixed transcripts before alignment and adapted the acoustic model to child voices, then checked automatic vowel timings against manual marks. Transfer stays tied to this dialect, recording setup, and chosen vowel measures.
+
+---
+
+### Why Context Helps Recognize Rare Names — Until It Starts Guessing
+*Subtheme: Using context without inventing words*
+
+Four tools help a recognizer handle unfamiliar words without rewriting reality:
+- **Long-context decoding:** Look at earlier and later words in a conversation to untangle sound-alike phrases or clipped endings.
+- **Domain and context biasing:** Supply a contact list, drug formulary, or meeting glossary so rare expected words get a fair chance.
+- **Speaker adaptation:** Adjust quickly to one person's speaking speed and pronunciation from a few seconds of audio.
+- **Open-vocabulary recognition:** Handle brand-new names, technical terms, and mid-sentence language switches without being trapped inside a fixed word list.
+
+**What researchers tested at INTERSPEECH 2025:**
+- **[Adapting Audio-Text Models to New Acoustic Environments](https://www.isca-archive.org/interspeech_2025/acevedo25_interspeech.html):** Audio-text classifiers lose accuracy when moved into unfamiliar rooms or backgrounds. Researchers adapted the audio side using a small set of representative target-environment sounds, raising accuracy across backgrounds and noise levels. Claims stay tied to the tested sound classes and example sets.
+- **[Spot and Merge: Catching Rare Words Inside Large Glossaries](https://www.isca-archive.org/interspeech_2025/agrawal25b_interspeech.html):** Passing a long list of rare names into a speech model normally slows it down and causes false triggers. Researchers added lightweight adapters plus a spot-and-merge step that spots glossary phrases inside cross-attention and blends them cleanly, cutting word error by 1.0 percentage point on LibriSpeech. Private internal datasets and multilingual transfer remain outside independent verification.
+- **[Preventing Memory Loss When Updating Child Speech Models](https://www.isca-archive.org/interspeech_2025/ahadzi25_interspeech.html):** When a speech recognizer keeps learning from new batches of child audio over time, it often forgets earlier children's voices. Using a simulated online protocol on the MyST English child corpus with Whisper-small, protecting key weights cut relative word error by 5.21% and 4.36% compared with plain fine-tuning. The protocol stays simulated and does not provide a privacy guarantee.
+- **[Fast Context Biasing During Greedy Speech Decoding](https://www.isca-archive.org/interspeech_2025/bataev25_interspeech.html):** Full beam search checks many word paths and catches rare terms, yet it runs slowly in live apps. Researchers ran parallel n-gram lookups on graphics hardware inside fast greedy decoding, closing more than 50% of the accuracy gap to beam search on out-of-domain audio without heavy slowdown. Real energy use and non-tested hardware remain open.
+
+---
+
+## 3. Hands-On Verification Lab (`labs/lab03_sound_to_words.py`)
+
+**What we tested:** We scored two 20-word medical transcripts that each had exactly 2 word edits (10.0% word error rate) to test the **information** limit of headline accuracy scores.
+
+**Measured takeaway:** Both transcripts score an identical 10.0% word error rate, yet critical-entity failure jumps from 0.0% on filler drops to 100.0% on drug-name and dose swaps.
+
+| Test case | Total words | Word edits | Word error rate (%) | Critical-entity error (%) |
+|---|---:|---:|---:|---:|
 | Filler-only omissions | 20 | 2 | 10.0 | 0.0 |
 | Drug name and dose errors | 20 | 2 | 10.0 | 100.0 |
 
-## 4. Longitudinal arXiv Preprint Velocity (`data/arxiv-speech-velocity.json`)
+**Why this matters:** Treating every word edit as equal hides catastrophic mistakes on names, numbers, and doses. Always measure critical-entity accuracy alongside overall word error.
 
-- **Query slice:** Speech recognition (ASR)
-- **Counts (`eess.AS` + `cs.SD`):** 2024 = **633**, 2025 = **592** (-6.5%), 2026 = **518** (-12.5%)
-- **Evidence boundary:** Preprint volume measures research activity by query, not peer-reviewed acceptance or production adoption.
+---
 
-## 5. Cross-Arena Trends (Academia · Industrial Labs · Production)
+## 4. Research Momentum (`data/arxiv-speech-velocity.json`)
 
-### Multilingual ASR foundation models (`commoditized` · `maturing`)
-- **Bottleneck solved:** Training a separate speech recognizer for each language and domain does not scale.
-- **Academia:** INTERSPEECH papers adapt large pretrained encoders to narrow domains, names, and rare words.
-- **Industrial labs (Google Research, NVIDIA NeMo, OpenAI):** OpenAI, NVIDIA, and Google ship large pretrained models trained on millions of hours.
-- **Production (AssemblyAI, Deepgram, Hugging Face):** Commercial STT APIs and open leaderboards treat base English transcription as near-commodity.
-- **Academia vs. industry gap:** Public WER leaderboards look solved, yet proper nouns, numbers, and noisy calls still fail.
-- **Open limits:** Encoder-decoder ASR models still hallucinate text during long silences.
+- **Topic slice:** Speech recognition
+- **Preprint counts (measured by query):** 2024 = **633**, 2025 = **592** (-6.5%), 2026 = **518** (-12.5%)
+- **Boundary:** Preprint counts track research activity, not peer-reviewed acceptance or real-world product use.
 
-### LLM-coupled speech recognition and context biasing (`open-weights` · `accelerating`)
-- **Bottleneck solved:** Acoustic recognizers miss rare product names, jargon, and speaker-specific vocabulary.
-- **Academia:** INTERSPEECH and ICASSP papers plug speech encoders into text LLMs with prompt-based biasing.
-- **Industrial labs (Alibaba Qwen):** Multimodal models like Qwen2.5-Omni transcribe speech while following text instructions.
-- **Production (AssemblyAI, Deepgram):** Enterprise STT APIs offer live keyterm prompting and custom entity formatting.
-- **Academia vs. industry gap:** LLM transcribers fix jargon well, yet they cost far more per hour than transducer models.
-- **Open limits:** Prompted LLMs can rewrite what was said instead of transcribing verbatim.
+---
 
-### Low-latency streaming and on-device ASR (`production-standard` · `accelerating`)
-- **Bottleneck solved:** Batch models wait for a full clip, adding seconds of lag to live captions and agents.
-- **Academia:** Papers refine token-and-duration transducers and cache-aware streaming encoders for low delay.
-- **Industrial labs (NVIDIA NeMo, OpenAI):** NVIDIA Parakeet-TDT and Whisper turbo variants cut decode time on short chunks.
-- **Production (Deepgram, Silero Team, Useful Sensors):** Moonshine, Silero VAD, and streaming APIs target sub-300 ms live transcription on edge and cloud.
-- **Academia vs. industry gap:** Papers report offline RTF, while voice agents care about time to first stable word.
-- **Open limits:** Tight lookahead budgets still hurt accuracy on fast, mumbled speech.
+## 5. Where Academia, Labs, and Products Pull Apart
+
+### Multilingual Speech-to-Text Foundation Models
+- **Problem:** Building a separate recognizer from scratch for every language and industry costs too much time and data.
+- **Academia:** Papers focus on adapting large pretrained encoders to narrow domains, rare names, and under-served accents.
+- **Industrial labs (Google Research, NVIDIA NeMo, OpenAI):** Labs release massive speech models trained on millions of hours of audio.
+- **Products (AssemblyAI, Deepgram, Hugging Face):** Commercial speech-to-text services and open leaderboards treat standard clean English transcription as a baseline commodity.
+- **The gap:** Public benchmark leaderboards look nearly finished, yet real phone calls still stumble on proper nouns, account numbers, and heavy noise.
+- **Open limits:** Large encoder-decoder recognizers can still invent whole phrases during long silent pauses.
+
+### Language-Model-Coupled Recognition and Context Biasing
+- **Problem:** Pure sound recognizers regularly misspell rare product names, drug names, and company jargon.
+- **Academia:** Papers connect speech encoders to text language models with prompt-based word hints.
+- **Industrial labs (Alibaba Qwen):** Multimodal models such as Qwen2.5-Omni transcribe speech while following text instructions.
+- **Products (AssemblyAI, Deepgram):** Enterprise speech services provide live keyword prompting and custom entity formatting.
+- **The gap:** Language-model transcribers fix jargon well, yet they cost far more per hour of audio than lean streaming recognizers.
+- **Open limits:** A prompted language model can quietly rewrite a speaker's messy grammar instead of keeping exact verbatim words.
+
+### Low-Delay Streaming and On-Device Recognition
+- **Problem:** Batch recognizers wait until the whole clip ends, adding seconds of awkward lag to live captions and voice agents.
+- **Academia:** Papers refine streaming encoders and duration-aware decoders to cut delay.
+- **Industrial labs (NVIDIA NeMo, OpenAI):** NVIDIA Parakeet-TDT and Whisper turbo models speed up decoding on short audio chunks.
+- **Products (Deepgram, Silero Team, Useful Sensors):** Moonshine, Silero voice detectors, and live cloud services aim for under 300 milliseconds of delay.
+- **The gap:** Research papers often report offline speed ratios, while real voice products care about how fast the first stable word appears.
+- **Open limits:** Short lookahead windows still drop accuracy on fast, mumbled, or heavily accented speech.
+
+---
 
 ## 6. Verified Local Source Files Cited
 - `reports/blogs/03-from-sound-to-words-and-structured-speech.md`

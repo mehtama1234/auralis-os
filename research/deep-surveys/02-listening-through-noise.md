@@ -1,127 +1,146 @@
-# Deep Survey 2/8: Listening through noise, overlap, and missing sound
+# Why Two People Talking at Once Tangle Into One Unreadable Wave
 
-> **Theme ID:** `listening-and-separation` · **INTERSPEECH 2025 placements:** 140 (56 D3 full-paper) · **Primary local essay:** `reports/blogs/02-listening-through-noise-overlap-and-missing-sound.md`
+> **Lecture 2 of 8** · **Theme ID:** `listening-and-separation` · **Fundamental Limit:** Missing physical information
 
-## 1. First-Principles Problem & Tradeoff
+## 1. The Everyday Puzzle
 
-- **Core question:** How can a system recover one useful speech stream from several competing or damaged signals?
-- **Ordinary problem:** A listener often hears several talkers, music, echo, and device noise at once, yet needs one person's words or an intelligible mixture.
-- **Failed shortcut:** Amplifying everything or subtracting an average noise profile also removes quiet consonants and fails when the interferer changes with the speech.
-- **Recurring move:** Use structure that differs between target and interference—time, frequency, space, source identity, or learned speech regularity—to estimate and reconstruct the target.
-- **Core tradeoff:** A cleaner waveform may be less faithful, introduce artifacts, or favor the wrong speaker when the mixture is ambiguous.
+Sit in a busy cafe with a friend while someone at the next table laughs and orders coffee. Your ears follow your friend's sentence without much effort. Now put your phone on the table and record that exact conversation. When you play the recording back, both voices collide into one muddy blur.
 
-## 2. Subthemes, Concepts & Named INTERSPEECH 2025 Paper Case Studies
+A single microphone cannot tell which air pressure came from your friend and which came from the next table. Both voices occupy the exact same pitch range, the same volume, and the same split-second pauses.
 
-| Subtheme | IS25 Reviewed | D3 Full-Paper | D2 Abstract | Mapped Concepts |
-|---|---:|---:|---:|---|
-| **Suppressing changing interference** (`noise-enhancement`) | 52 | 18 | 34 | Time-frequency masking, Speech-prior denoising, Changing and adverse noise |
-| **Recovering several hidden sources** (`source-separation`) | 49 | 12 | 37 | Blind source separation, Target-conditioned separation |
-| **Using location to select sound** (`spatial-listening`) | 14 | 6 | 8 | Spatial filtering |
-| **Canceling copies and filling gaps** (`echo-reconstruction`) | 8 | 5 | 3 | Acoustic echo cancellation, Packet-loss concealment |
-| **Optimizing what a listener can use** (`perceptual-recovery`) | 17 | 15 | 2 | Perceptual enhancement |
+**Why simple shortcuts fail:** Turning up the volume amplifies the background talker too. Subtracting a steady average noise profile erases quiet consonants such as "s," "f," and "t," and fails completely when the background sound changes every millisecond.
 
-### Subtheme: Suppressing changing interference (52 IS25 papers: 18 D3, 34 D2)
+**The core move:** Use clues that genuinely differ between the target talker and the noise—timing, tone bands, seat direction, a short sample of the target voice, or learned patterns of clean speech.
 
-**Concepts (sub-subthemes) & boundaries:**
-- **Time-frequency masking:** Estimate how much each local frequency region belongs to speech, then attenuate regions dominated by noise.
-- **Speech-prior denoising:** A model learned from clean speech can fill in a plausible speech pattern where the recording is noisy, trading exact fidelity for intelligibility.
-- **Changing and adverse noise:** The useful distinction is whether noise changes faster than the system can track, as with competing speech, vehicles, or sudden events.
+**The hard tradeoff:** A cleaner-sounding audio clip is not always a more truthful one. Aggressive cleaners can smear quiet sounds, pick the wrong speaker, or invent crisp-sounding syllables the caller never spoke.
 
-**Named INTERSPEECH 2025 paper case studies (verified local records):**
-- **[A Three-Stage Beamforming with Harmonic Guidance for Multi-Channel Speech Enhancement](https://www.isca-archive.org/interspeech_2025/alip25_interspeech.html)** (`D3`): Use a three-stage framework: acoustic structure extraction, coarse full-band noise reduction, and spectral refinement. *Measured/tested:* Experiments on LibriSpeech-based datasets demonstrate that the proposed method significantly outperforms the reference method. *Where it stops:* The evidence is benchmark-bound and the summary does not establish performance in arbitrary rooms, languages, or devices.
-- **[Structured Codebook Based Hierarchical Framework for DNN for Computationally Efficient Speech Enhancement](https://www.isca-archive.org/interspeech_2025/b25_interspeech.html)** (`D3`): Replace one expensive DNN with simpler hierarchical predictors backed by structured speech-parameter codebooks. *Measured/tested:* This is achieved by using structured codebooks of speech parameters, like log power spectra, that are generated by exploiting hierarchical relation between the speech training data. *Where it stops:* One corpus and parameterized spectral targets bound the evidence; downstream ASR and perceptual benefit are not fully established.
-- **[Test-Time Training for Speech Enhancement](https://www.isca-archive.org/interspeech_2025/behera25_interspeech.html)** (`D3`): Use a Y-shaped enhancement model with self-supervised reconstruction or masked-spectrogram tasks during test-time adaptation. *Measured/tested:* This paper introduces a novel application of Test-Time Training (TTT) for Speech Enhancement, addressing the challenges posed by unpredictable noise conditions and domain shifts. *Where it stops:* The adaptation steps, compute budget, noise conditions, and author-reported metrics bound the result; listener benefit and long-term stability remain open.
-- **[QUADS: Quantized Distillation Framework for Efficient Speech Language Understanding](https://www.isca-archive.org/interspeech_2025/biswas25b_interspeech.html)** (`D3`): Train the student with distillation and quantization constraints together through multiple stages. *Measured/tested:* We propose QUADS, a unified framework that optimizes both through multi-stage training with a pre-trained model, enhancing adaptability to low-bit regimes while maintaining accuracy. *Where it stops:* The result depends on tasks, bit settings, and hardware interpretation of the counts; latency and energy on deployed devices remain open.
+---
 
-### Subtheme: Recovering several hidden sources (49 IS25 papers: 12 D3, 37 D2)
+## 2. Five Real Puzzles in Cleaning and Separating Speech
 
-**Concepts (sub-subthemes) & boundaries:**
-- **Blind source separation:** Infer several hidden signals from their mixture using differences in statistics, timing, or spectral structure without receiving isolated sources at test time.
-- **Target-conditioned separation:** A voice example, enrollment identity, or visual cue tells the separator which source to preserve rather than asking it to output every source.
+### Why Turning Down Background Noise Often Makes a Caller Sound Muffled
+*Subtheme: Suppressing changing interference*
 
-**Named INTERSPEECH 2025 paper case studies (verified local records):**
-- **[ReSepNet: A Unified-Light Model for Recursive Speech Separation with Unknown Speaker Count](https://www.isca-archive.org/interspeech_2025/alizadeh25_interspeech.html)** (`D3`): Separate one stream at a time and let a lightweight authorization block decide when recursion should stop. *Measured/tested:* We demonstrate the effectiveness of ReSepNet on the WSJ0 datasets, achieving state-of-the-art separation performance and accurate speaker count estimation. *Where it stops:* The evidence is synthetic WSJ0 mixtures, 8-kHz four-second windows, and a bounded count range; real rooms and end-to-end recognition are not tested. Results are author-reported.
-- **[Deep-Simplex Multichannel Speech Separation](https://www.isca-archive.org/interspeech_2025/avidan25_interspeech.html)** (`D3`): Use a deep-simplex formulation that combines multichannel spatial evidence with a representation able to handle recursive or variable separation. *Measured/tested:* While deep-learning-based models often outperform conventional methods, they require large training datasets and struggle to generalize to new settings. *Where it stops:* Performance depends on microphone geometry, room conditions, source count, and the reference metrics; synthetic mixtures may not represent real overlap. No independent reproduction was performed.
-- **[Relative cue weighting in multilingual stop voicing production](https://www.isca-archive.org/interspeech_2025/chan25_interspeech.html)** (`D3`): Measure nine acoustic correlates in Malay, English, and Mandarin speech from early multilingual Malaysians and use random forests to compare cue weighting. *Measured/tested:* The analysis uses 7,504 annotated stop tokens from Malaysian speakers across Malay, English, and Mandarin, with four dominance/repertoire groups. Closure voicing, VOT, burst intensity, vowel duration, and onset f0/F1 slopes are normalized by language and speaker and modeled with random-forest… *Where it stops:* The Malaysian speakers, three languages, stop inventory, nine correlates, and random-forest analysis bound generalization to other multilingual populations or contrasts.
-- **[NeuroSpex+: Dual-Task Training of Neuro-Guided Speaker Extraction with Speech Envelope and Waveform](https://www.isca-archive.org/interspeech_2025/dasilva25_interspeech.html)** (`D3`): Train jointly to reconstruct both target waveform and target speech envelope, reinforcing the extraction mask. *Measured/tested:* NeuroSpex+ uses 128 KULeuven speech-EEG trials from 16 subjects in subject-independent 16-fold cross-validation, with 4-second windows yielding 39,984 training and 2,856 validation/test segments per fold. Speaker extraction is evaluated with SDRi, SI-SDRi, PESQ, and STOI; envelope reconstruction… *Where it stops:* EEG alignment, subjects, mixtures, signal metric, and lab conditions bound transfer; signal quality is not a demonstrated BCI communication benefit.
+Three ideas govern how software removes noise without erasing words:
+- **Time-frequency masking:** Measure how much of each tiny slice of time and pitch belongs to speech, then turn down the slices dominated by noise.
+- **Speech-prior denoising:** When noise buries a syllable, a model trained on clean speech can rebuild a plausible speech pattern—trading strict fidelity for clearer listening.
+- **Changing and adverse noise:** Steady fan hum is easy to track. Passing trucks, clattering dishes, and nearby voices change faster than simple filters can follow.
 
-### Subtheme: Using location to select sound (14 IS25 papers: 6 D3, 8 D2)
+**What researchers tested at INTERSPEECH 2025:**
+- **[Three-Stage Harmonic-Guided Multi-Channel Enhancement](https://www.isca-archive.org/interspeech_2025/alip25_interspeech.html):** Can using multiple microphones plus harmonic voice structure clean speech more cleanly than one-pass filtering? Researchers split cleaning into three steps: extract voice structure, cut broad noise, and refine fine tone detail on LibriSpeech-based tests. The gains stay tied to those benchmark mixtures and do not establish results across arbitrary rooms, languages, or devices.
+- **[Structured Codebook Speech Enhancement](https://www.isca-archive.org/interspeech_2025/b25_interspeech.html):** Heavy neural cleaners drain battery on small chips. Researchers replaced one large network with smaller layered predictors backed by compact lookup tables of speech tone patterns. Evidence stays bounded to one dataset and tone targets, leaving real listener and transcription gains open.
+- **[Test-Time Training for Speech Enhancement](https://www.isca-archive.org/interspeech_2025/behera25_interspeech.html):** A cleaner trained on office noise often stumbles when a caller steps into wind or street traffic. Researchers let a Y-shaped cleaner adapt itself on the fly during use by practicing masked tone reconstruction on the live audio. Adaptation cost, noise types, and author-reported scores bound the result, leaving long-term stability open.
+- **[QUADS: Compact Quantized Speech Understanding](https://www.isca-archive.org/interspeech_2025/biswas25b_interspeech.html):** Shrinking speech models to run on tiny low-bit chips normally hurts accuracy sharply. Researchers combined teacher-student compression with low-bit training across multiple stages so the small model adapts to tight numeric limits. Real speed and battery savings on physical devices remain untested beyond the paper's benchmarks.
 
-**Concepts (sub-subthemes) & boundaries:**
-- **Spatial filtering:** Several microphones provide direction-dependent differences, allowing a filter to reinforce one location and reject others.
+---
 
-**Named INTERSPEECH 2025 paper case studies (verified local records):**
-- **[Location-Aware Target Speaker Extraction for Hearing Aids](https://www.isca-archive.org/interspeech_2025/alcalapadilla25_interspeech.html)** (`D3`): Make target location explicit in a location-aware target-speaker extraction model. *Measured/tested:* The evaluation using objective measures demonstrates that our extended model outperforms the baseline system with our novel encoding method achieving superior performance in 16 out of 21 cases. *Where it stops:* Array geometry, motion, layout, processing, and intelligibility metric bound transfer.
-- **[A Study of Real-world Audio-Visual Corpus Design and Production: A Perspective from MISP Challenges](https://www.isca-archive.org/interspeech_2025/chen25k_interspeech.html)** (`D3`): Design the corpus around deployment scenarios, synchronized equipment, annotation and alignment procedures, and explicit task requirements, then inspect how those choices shape downstream results. *Measured/tested:* In this context, the MISP challenges were organized at ICASSP 2022, 2023, and 2024, respectively. *Where it stops:* Challenge construction, participant selection, language, room/device coverage, and annotation policy bound generalization; downloading or winning on a corpus does not prove deployment realism.
-- **[SoundSculpt: Direction and Semantics Driven Ambisonic Target Sound Extraction](https://www.isca-archive.org/interspeech_2025/chen25l_interspeech.html)** (`D3`): Condition an ambisonic-in/ambisonic-out extractor jointly on target direction and semantic embeddings, and test whether the cues complement one another. *Measured/tested:* Trained and evaluated on synthetic and real ambisonic mixtures, SoundSculpt demonstrates superior performance compared to various signal processing baselines. *Where it stops:* Synthetic scene construction, ambisonic order, semantic detector quality, room conditions, and target definition bound transfer; benchmark improvement is not guaranteed perceptual source isolation in arbitrary rooms.
-- **[Spatio-Spectral Diarization of Meetings by Combining TDOA-based Segmentation and Speaker Embedding-based Clustering](https://www.isca-archive.org/interspeech_2025/cordlandwehr25_interspeech.html)** (`D3`): Segment with time-difference-of-arrival cues, cluster speaker embeddings, and combine spatial and spectral evidence. *Measured/tested:* The spatio-spectral diarization pipeline is evaluated on 10-minute LibriCSS eight-speaker meetings with 0–40% overlap and LibriW ASN re-recordings in two rooms with T60 values of 200/800 ms. Four microphones are used for diarization and DER is reported without a forgiveness collar; downstream… *Where it stops:* Layouts, datasets, overlap, and spatial cues bound the result; evaluations are author-reported.
+### Why a Single Microphone Struggles When Two Voices Overlap
+*Subtheme: Recovering several hidden sources*
 
-### Subtheme: Canceling copies and filling gaps (8 IS25 papers: 5 D3, 3 D2)
+Two strategies try to pull overlapping voices apart:
+- **Blind source separation:** Untangle several mixed voices using differences in pitch, timing, and speech rhythm without knowing who is speaking beforehand.
+- **Target-conditioned separation:** Give the system a clue—a short sample of the target voice, a speaker profile, or video of moving lips—so it keeps only that one voice.
 
-**Concepts (sub-subthemes) & boundaries:**
-- **Acoustic echo cancellation:** Use the known far-end playback signal to predict the speaker signal that returns through the room, then subtract that predicted copy.
-- **Packet-loss concealment:** When transmitted audio frames disappear, infer a short continuation from nearby waveform or speech structure so playback does not break.
+**What researchers tested at INTERSPEECH 2025:**
+- **[ReSepNet: Separating an Unknown Number of Speakers](https://www.isca-archive.org/interspeech_2025/alizadeh25_interspeech.html):** Most separators break if you do not tell them ahead of time whether two, three, or four people are talking. ReSepNet pulls out one voice at a time and uses a small stop-check module to decide when no hidden voices remain on WSJ0 mixtures. Tests used synthetic 4-second narrow-band clips with bounded speaker counts, not real echoing rooms.
+- **[Deep-Simplex Multi-Microphone Separation](https://www.isca-archive.org/interspeech_2025/avidan25_interspeech.html):** Neural separators need huge datasets and often fail when moved to a new room or microphone layout. Researchers combined multi-microphone spatial cues with a geometric separation design that handles changing speaker counts. Results still depend on synthetic mixtures, microphone spacing, and room geometry without independent reproduction.
+- **[How Multilingual Speakers Separate Stop Consonants](https://www.isca-archive.org/interspeech_2025/chan25_interspeech.html):** How do speakers who know Malay, English, and Mandarin keep sounds such as "p" and "b" distinct across three languages? Analyzing 7,504 annotated stop sounds across nine physical voice clues, researchers measured how speakers shift cue weights by language dominance. The findings stay bounded to those Malaysian speakers, three languages, and nine measured clues.
+- **[NeuroSpex+: Brain-Guided Speaker Extraction](https://www.isca-archive.org/interspeech_2025/dasilva25_interspeech.html):** Could a hearing aid read scalp brainwaves to know which person in a crowd you want to hear? Across 128 brainwave-speech trials from 16 listeners in 16-fold cross-validation, training jointly on the target wave and speech loudness envelope sharpened extraction scores. Controlled lab trials and brainwave alignment limits mean this does not establish everyday hearing-aid benefit.
 
-**Named INTERSPEECH 2025 paper case studies (verified local records):**
-- **[Discovering Directions of Uncertainty in Speech Inpainting](https://www.isca-archive.org/interspeech_2025/cohen25_interspeech.html)** (`D3`): Use Neural Principal Probability Components to represent the posterior over possible inpaintings and compare it with dropout sampling. *Measured/tested:* Our empirical results demonstrate that these directions capture diverse and meaningful variations in both speech content and style, while more precisely capturing the predictive error compared to a more costly Bayesian deep learning approach. *Where it stops:* The data, posterior approximation, audio examples, and benchmark define the result; calibration and user decision rules remain unresolved.
-- **[Extended Loss: Incorporating Long Context into Training Models when using Short Audio Frames](https://www.isca-archive.org/interspeech_2025/dinh25_interspeech.html)** (`D3`): Keep long-context information in each training batch while producing short-frame outputs, so the model learns continuity without increasing application delay. *Measured/tested:* Most existing works focus on architecture design and ignore practical issues such as the effect of frame length on the performance of end-to-end AEC models. *Where it stops:* Echo paths, frame size, batch context, hardware, and evaluation signals bound the claim; continuity on the benchmark is not proof of every room or device.
-- **[Rollback Speech: Smart Feedback Prompts for Lost Utterances in Unstable Online Calls](https://www.isca-archive.org/interspeech_2025/quinterovillalobos25_interspeech.html)** (`D3`): Compare local and remote ASR streams, identify unreceived content after reconnection, extract keywords from the missing segment, and prompt the speaker to repeat only the relevant information. *Measured/tested:* When connection issues cause parts of a speaker’s audio to be lost, the system uses dual automatic speech recognition (ASR) outputs—one local and one remote—to detect which utterances were not received. *Where it stops:* Two-person demonstration conditions, simulated network failure, ASR errors, keyword quality, privacy/latency trade-offs, and absence of a listening study bound the result.
-- **[TS-URGENet: A Three-stage Universal Robust and Generalizable Speech Enhancement Network](https://www.isca-archive.org/interspeech_2025/rong25_interspeech.html)** (`D3`): Use a three-stage pipeline: filling, separation, and restoration. *Measured/tested:* TS-URGENet is evaluated on an official validation set and an official blind test set using DNSMOS, NISQA, UTMOS, PESQ/POLQA, ESTOI, SDR, MCD, LSD, SpeechBERTScore, phonetic similarity, speaker similarity, content accuracy, and MOS. Ablations add metric-aware fine-tuning terms and joint-stage… *Where it stops:* Challenge conditions, author-reported ranking, and no independent run limit the claim.
+---
 
-### Subtheme: Optimizing what a listener can use (17 IS25 papers: 15 D3, 2 D2)
+### Why Two Ears Beat One Microphone in a Crowded Room
+*Subtheme: Using location to select sound*
 
-**Concepts (sub-subthemes) & boundaries:**
-- **Perceptual enhancement:** Optimize what a listener can understand or tolerate rather than preserving every sample, using intelligibility or quality as the target.
+- **Spatial filtering:** Sound from your left reaches your left ear a fraction of a millisecond before your right ear. Multiple microphones measure those tiny arrival delays and focus on one seat while rejecting voices from other angles.
 
-**Named INTERSPEECH 2025 paper case studies (verified local records):**
-- **[MiSTR: Multi-Modal iEEG-to-Speech Synthesis with Transformer-Based Prosody Prediction and Neural Phase Reconstruction](https://www.isca-archive.org/interspeech_2025/alradhi25_interspeech.html)** (`D3`): Separate linguistic/prosodic prediction from neural phase reconstruction, then use a neural vocoder and a learned MOSA evaluator. *Measured/tested:* Evaluated on a public iEEG dataset, MiSTR achieves state-of-the-art speech intelligibility, with a mean Pearson correlation of 0.91 between reconstructed and original Mel spectrograms, improving over existing neural speech synthesis baselines. *Where it stops:* Dataset, subjects, protocol, learned evaluator, and paper-reported comparisons limit clinical claims.
-- **[Voice-ENHANCE: Speech Restoration using a Diffusion-based Voice Conversion Framework](https://www.isca-archive.org/interspeech_2025/byun25_interspeech.html)** (`D3`): Stage a speaker-agnostic generative restoration model first, then use a clean target-speaker embedding to refine the restored speech through a voice-conversion-style diffusion decoder. *Measured/tested:* By employing this two-stage approach, we have achieved speech quality objective metric scores comparable to state-of-the-art (SOTA) methods across multiple datasets. *Where it stops:* Training uses a proprietary restoration corpus and evaluation uses small/simulated validation settings; non-intrusive quality proxies do not establish word correctness or speaker-faithful repair. No independent reproduction was performed.
-- **[A Deformable Convolution GAN Approach for Speech Dereverberation in Cochlear Implant Users](https://www.isca-archive.org/interspeech_2025/chiang25_interspeech.html)** (`D3`): Let deformable convolution move its receptive field to the distortion, and evaluate both signal measures and listeners with cochlear implants. *Measured/tested:* We first evaluate the effectiveness of the proposed method on REVERB challenge dataset. *Where it stops:* The claim is bounded to REVERB conditions, the tested listeners, and the GAN configuration; broader hearing profiles, rooms, and independent replication remain open.
-- **[Modality-Agnostic Multimodal Emotion Recognition using a Contrastive Masked Autoencoder](https://www.isca-archive.org/interspeech_2025/chochlakis25_interspeech.html)** (`D3`): Align modalities contrastively and use masked reconstruction in one modality-agnostic model, then test unimodal, multimodal, and missing-modality cases. *Measured/tested:* Experimental results on the MSP-Podcast corpus show that our unified model achieves state-of-the-art performance, and improves both unimodal and multimodal baselines by 1-5% relative in respective evaluation metrics with the capability to handle missing modalities for two emotion recognition tasks… *Where it stops:* Corpus, emotion labels, missingness pattern, modality quality, and reconstruction objective bound the claim; emotion inference is not guaranteed to be socially reliable.
+**What researchers tested at INTERSPEECH 2025:**
+- **[Location-Aware Speaker Extraction for Hearing Aids](https://www.isca-archive.org/interspeech_2025/alcalapadilla25_interspeech.html):** Hearing-aid users want the voice directly in front of them, not every voice at the table. Researchers built target direction directly into a speaker-extraction model, beating their baseline in 16 out of 21 tested conditions. Fixed microphone layouts, head movement, and objective lab metrics still limit transfer to daily life.
+- **[MISP Challenges: Designing Real Audio-Visual Datasets](https://www.isca-archive.org/interspeech_2025/chen25k_interspeech.html):** Clean lab benchmarks often reward tricks that collapse in real living rooms. Reviewing the 2022–2024 MISP audio-visual challenges, researchers showed how synchronized cameras, far-field mics, and labeling choices directly steer which systems win. Winning on one challenge dataset still does not establish realism for every home or language.
+- **[SoundSculpt: Combining Direction and Meaning in 3D Audio](https://www.isca-archive.org/interspeech_2025/chen25l_interspeech.html):** What if two sounds come from almost the same corner of a room? SoundSculpt feeds both target direction and sound-meaning clues into a 3D surround-sound extractor, outperforming classic signal baselines on synthetic and real mixtures. Synthetic scenes, surround-mic resolution, and detector quality still limit real-room isolation.
+- **[Tracking Who Spoke in Meetings Using Time Delays and Voice Identity](https://www.isca-archive.org/interspeech_2025/cordlandwehr25_interspeech.html):** When eight people talk over each other in a meeting, voice-only trackers often confuse similar voices. Researchers paired four-microphone arrival delays with speaker voice clustering on 10-minute eight-speaker meetings with up to 40% overlap and room echoes of 200 and 800 milliseconds. Results were author-reported and tied to those room layouts and microphone setups.
 
-## 3. Zero-GPU Lab Verification (`labs/lab02_listening_through_noise.py`)
+---
 
-- **Experiment:** Spectral-gating noise suppression across 0, 5, and 10 dB SNR
-- **Fundamental limit tested:** `information`
-- **Measured takeaway:** Spectral gating improved SNR by 4.43 dB at 0 dB input and 3.88 dB at 10 dB input.
+### Why Calls Echo Back at You and Drop Missing Syllables
+*Subtheme: Canceling copies and filling gaps*
 
-| input_snr_db | output_snr_db | snr_gain_db |
-|---|---|---|
-| 0.07 | 4.5 | 4.43 |
-| 5.1 | 8.7 | 3.6 |
-| 10.03 | 13.91 | 3.88 |
+Two real-time repair jobs keep live calls usable:
+- **Acoustic echo cancellation:** Your laptop plays the remote caller's voice out loud, and your laptop mic picks that sound right back up. The system uses the known outgoing audio to predict the room's bounce and subtract it before sending audio back.
+- **Packet-loss concealment:** When poor Wi-Fi drops a short chunk of a call, the receiver guesses a brief smooth continuation so the call does not stutter or click.
 
-## 4. Longitudinal arXiv Preprint Velocity (`data/arxiv-speech-velocity.json`)
+**What researchers tested at INTERSPEECH 2025:**
+- **[Mapping Uncertainty When Filling Missing Speech](https://www.isca-archive.org/interspeech_2025/cohen25_interspeech.html):** When a dropped audio gap is long, several different words could plausibly fit. Researchers extracted the main directions of uncertainty over possible audio fill-ins, capturing diverse speech and style options while tracking error closely at lower cost than heavy sampling methods. How real callers or apps should act on those uncertainty estimates remains unresolved.
+- **[Extended Loss: Keeping Long Context Inside Short Audio Frames](https://www.isca-archive.org/interspeech_2025/dinh25_interspeech.html):** Live echo cancelers must process tiny frames quickly to avoid awkward call delay, yet tiny frames miss long room echoes. Researchers kept long-context loss signals during training while outputting short frames at runtime, preserving continuity without adding live lag. Specific room echo paths, frame sizes, and test hardware still bound the result.
+- **[Rollback Speech: Smart Prompts for Dropped Call Phrases](https://www.isca-archive.org/interspeech_2025/quinterovillalobos25_interspeech.html):** When a call freezes for three seconds, callers waste time asking "What did you just miss?" This system compares a local speech transcript against the remote transcript after reconnection, pulls keywords from the lost gap, and prompts the speaker to repeat only that missing piece. Tests used two-person simulated drops without a human listening study, leaving privacy and delay tradeoffs open.
+- **[TS-URGENet (Three-Stage Speech Enhancement Study)](https://www.isca-archive.org/interspeech_2025/rong25_interspeech.html):** Real damaged recordings rarely have just one flaw—they mix noise, missing chunks, and overlapping sound at once. Researchers chained three stages—gap filling, source separation, and fine restoration—and evaluated them across official validation and blind challenge sets on quality, intelligibility, and content metrics. Rankings stay author-reported under challenge rules without an independent run.
 
-- **Query slice:** Speech enhancement and separation
-- **Counts (`eess.AS` + `cs.SD`):** 2024 = **257**, 2025 = **305** (+18.7%), 2026 = **292** (-4.3%)
-- **Evidence boundary:** Preprint volume measures research activity by query, not peer-reviewed acceptance or production adoption.
+---
 
-## 5. Cross-Arena Trends (Academia · Industrial Labs · Production)
+### Why "Cleaner" Audio Is Not Always Better for Real Listeners
+*Subtheme: Optimizing what a listener can use*
 
-### Personalized noise removal and target-speaker extraction (`production-standard` · `maturing`)
-- **Bottleneck solved:** Standard noise suppressors cannot tell the main talker from a nearby human voice.
-- **Academia:** INTERSPEECH papers condition separators on a short voice enrollment clip or speaker cue.
-- **Industrial labs (Alibaba Tongyi Speech Lab, Microsoft Research):** Labs release open separation models and DNS challenge test suites for overlapping speech.
-- **Production (Krisp, NVIDIA):** Call apps ship on-device background-voice cancellation for call centers and remote work.
-- **Academia vs. industry gap:** Benchmarks score offline clips, while call apps must run under 20 ms on laptop CPUs.
-- **Open limits:** Target extraction still degrades when two voices share similar pitch and volume.
+- **Perceptual enhancement:** Instead of trying to match every tiny air-pressure wiggle perfectly, optimize the recording for what a human listener—or a hearing device—can actually understand and tolerate.
 
-### Generative speech restoration and gap filling (`open-weights` · `accelerating`)
-- **Bottleneck solved:** Classic filters smear speech when packets drop or heavy reverb erases high tones.
-- **Academia:** Papers use diffusion and flow models to rebuild missing bands and dropped call frames.
-- **Industrial labs (Alibaba Tongyi Speech Lab, Google Research):** Labs like Google and Alibaba show generative models restore harsh recordings for downstream training.
-- **Production (NVIDIA):** Podcast tools and GPU audio SDKs ship studio-voice restoration and bandwidth extension.
-- **Academia vs. industry gap:** Listeners prefer generative restoration, yet it can invent wrong syllables in high-stakes calls.
-- **Open limits:** Hallucinated words make generative cleaning risky for medical or legal audio.
+**What researchers tested at INTERSPEECH 2025:**
+- **[MiSTR: Rebuilding Speech from Brain Surface Signals](https://www.isca-archive.org/interspeech_2025/alradhi25_interspeech.html):** Can brain-surface recordings be turned back into natural-sounding speech with clear rhythm and tone? MiSTR separates word and rhythm prediction from fine wave-phase reconstruction, reaching a 0.91 average correlation between rebuilt and original tone maps on a public dataset. Small subject counts, lab protocols, and automated scorers limit clinical claims.
+- **[Voice-ENHANCE: Restoring Damaged Speech with a Voice Reference](https://www.isca-archive.org/interspeech_2025/byun25_interspeech.html):** Generative audio restorers can make harsh clips sound crisp, yet they often alter the talker's identity. Researchers ran general restoration first and then guided a second-stage decoder with a clean target-speaker voice clue to keep the speaker's sound intact. Training used a private dataset with small simulated checks, and automated quality scores do not guarantee every word stayed truthful.
+- **[Removing Room Echo for Cochlear Implant Listeners](https://www.isca-archive.org/interspeech_2025/chiang25_interspeech.html):** Room echo is especially harsh for people using cochlear implants, because smeared syllables blur already limited electrical hearing cues. Researchers used flexible filters that shift toward the echo distortion and tested results on both signal scores and real cochlear-implant listeners on the REVERB benchmark. Claims stay bounded to those rooms, tested listeners, and one model setup.
+- **[Reading Emotion When Video or Audio Drops Out](https://www.isca-archive.org/interspeech_2025/chochlakis25_interspeech.html):** Real video calls often lose camera frames or muffle audio right when a speaker reacts emotionally. Researchers trained one shared model across audio and video using masked reconstruction so it still reads emotion when one stream vanishes, improving scores by 1% to 5% relative on the MSP-Podcast dataset. Emotion labels and one podcast corpus bound the claim; automated emotion tags remain socially fragile.
 
-### Spatial listening for earbuds and hearing aids (`production-standard` · `accelerating`)
-- **Bottleneck solved:** A listener in a noisy cafe needs the voice in front, not every sound equally.
-- **Academia:** INTERSPEECH and WASPAA papers design low-delay binaural beamformers that preserve direction cues.
-- **Industrial labs (Meta Reality Labs):** Labs study head-tracked spatial separation with egocentric microphone arrays.
-- **Production (Apple, Meta Reality Labs):** Consumer earbuds now ship cleared hearing-aid modes and directional conversation boost.
-- **Academia vs. industry gap:** Hearing aids require under 10 ms delay, far tighter than most published neural models.
-- **Open limits:** Preserving natural spatial awareness while cutting nearby speech remains hard.
+---
+
+## 3. Hands-On Verification Lab (`labs/lab02_listening_through_noise.py`)
+
+**What we tested:** We added steady background noise to speech at three loudness gaps—near-equal voice and noise (0.07 dB), moderate noise (5.1 dB), and lighter noise (10.03 dB)—then ran a tone-band noise gate to test the **information** limit.
+
+**Measured takeaway:** Filtering raised the voice-to-noise gap by 4.43 dB in heavy noise, 3.6 dB in moderate noise, and 3.88 dB in lighter noise.
+
+| Input voice-to-noise gap (dB) | Output voice-to-noise gap (dB) | Measured gain (dB) |
+|---:|---:|---:|
+| 0.07 | 4.50 | +4.43 |
+| 5.10 | 8.70 | +3.60 |
+| 10.03 | 13.91 | +3.88 |
+
+**Why this matters:** A simple tone gate lifts voice clarity in steady noise, yet once noise overlaps the same tones as a quiet consonant, cutting the noise cuts part of the speech too.
+
+---
+
+## 4. Research Momentum (`data/arxiv-speech-velocity.json`)
+
+- **Topic slice:** Speech enhancement and separation
+- **Preprint counts (measured by query):** 2024 = **257**, 2025 = **305** (+18.7%), 2026 = **292** (-4.3%)
+- **Boundary:** Preprint counts track research activity, not peer-reviewed acceptance or real-world product use.
+
+---
+
+## 5. Where Academia, Labs, and Products Pull Apart
+
+### Personalized Noise Removal and Target-Speaker Extraction
+- **Problem:** Standard noise filters cannot tell the main caller from a coworker talking two desks away.
+- **Academia:** Papers guide separators with a short voice enrollment clip or speaker cue.
+- **Industrial labs (Alibaba Tongyi Speech Lab, Microsoft Research):** Labs share open separation models and overlapping-speech test suites.
+- **Products (Krisp, NVIDIA):** Meeting apps run on-device background-voice removal for call centers and remote offices.
+- **The gap:** Academic tests score recorded clips offline, while live call apps must finish each slice in under 20 milliseconds on a laptop processor.
+- **Open limits:** Extraction still slips when two nearby voices share a very similar pitch and volume.
+
+### Generative Speech Restoration and Gap Filling
+- **Problem:** Classic filters smear voices when internet packets drop or heavy room echo wipes out high tones.
+- **Academia:** Papers use generative models to rebuild missing high bands and dropped call frames.
+- **Industrial labs (Alibaba Tongyi Speech Lab, Google Research):** Labs use generative cleaners to rescue harsh audio for model training.
+- **Products (NVIDIA):** Podcast editors and audio toolkits offer studio-voice cleanup and missing-band repair.
+- **The gap:** Human ears love crisp generative cleanup, yet generative models can invent plausible wrong syllables during high-stakes calls.
+- **Open limits:** Invented words make generative restoration risky for medical, legal, or financial recordings.
+
+### Spatial Listening for Earbuds and Hearing Aids
+- **Problem:** Someone eating in a noisy restaurant wants the friend across the table, not every plate and voice in the room.
+- **Academia:** Papers design low-delay two-ear spatial filters that keep natural left-right direction cues.
+- **Industrial labs (Meta Reality Labs):** Teams study head-tracked voice separation using microphone arrays built into eyewear.
+- **Products (Apple, Meta Reality Labs):** Consumer earbuds offer cleared hearing-aid modes and directional conversation boost.
+- **The gap:** Real hearing aids must run under 10 milliseconds of delay so the user's own voice does not echo in their head—far tighter than most published neural models.
+- **Open limits:** Cutting nearby chatter while keeping safe awareness of cars or alarms remains difficult.
+
+---
 
 ## 6. Verified Local Source Files Cited
 - `reports/blogs/02-listening-through-noise-overlap-and-missing-sound.md`

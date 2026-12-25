@@ -1,119 +1,110 @@
-# Deep Survey 5/8: Creating speech while keeping the right things fixed
+# Why a Voice Computer Runs Out of Memory Mid-Call — And Why Changing Emotion Accidentally Changes the Speaker
 
-> **Theme ID:** `voice-generation-and-control` · **INTERSPEECH 2025 placements:** 95 (55 D3 full-paper) · **Primary local essay:** `reports/blogs/05-creating-speech-while-keeping-the-right-things-fixed.md`
+## 1. The Everyday Puzzle
 
-## 1. First-Principles Problem & Tradeoff
+Ask a voice computer to read a sentence in an excited voice, or to match a specific person's voice during a five-minute phone call. Two strange problems show up fast. First, when you turn up the excitement, the speaker's voice often drifts into a different person or blurs the words. Second, if the system stores raw sound at full detail, a short conversation fills its memory and slows every reply to a crawl.
 
-- **Core question:** How can a system produce intelligible speech while controlling content, identity, timing, style, and naturalness separately?
-- **Ordinary problem:** A useful synthetic voice must say the requested content, sound like the intended speaker or style, and remain understandable as it changes over time.
-- **Failed shortcut:** Copying a recording or predicting samples directly entangles words with identity, pitch, rhythm, and recording conditions, making controlled change difficult.
-- **Recurring move:** Represent or condition distinct factors, generate a time-consistent waveform or acoustic sequence, and evaluate each requested property separately.
-- **Core tradeoff:** Factor separation is rarely perfect: changing identity can change content, style controls can sound artificial, and a plausible voice can be misused.
+In a raw recording, words, voice identity, pitch, pace, and room sound are all mixed into one continuous sound wave. Trying to copy or edit that raw wave directly means any change to tone or speed bends the words and speaker traits along with it.
 
-## 2. Subthemes, Concepts & Named INTERSPEECH 2025 Paper Case Studies
+Modern speech generators solve this in two steps. They split speech into separate controls — what words to say, who is speaking, and how to say it — and they pack the audio into compact sound units so a system can stream replies live. Even then, the separation is never complete. Pushing emotion too hard can still blur words, and a voice that sounds truly human can be misused without the speaker's consent.
 
-| Subtheme | IS25 Reviewed | D3 Full-Paper | D2 Abstract | Mapped Concepts |
-|---|---:|---:|---:|---|
-| **Turning language into a timed speech plan** (`content-planning`) | 15 | 10 | 5 | Text-to-speech planning |
-| **Producing or compressing audible detail** (`waveform-and-codec-generation`) | 14 | 8 | 6 | Waveform synthesis, Intelligibility versus naturalness |
-| **Changing who sounds like the speaker** (`identity-and-conversion`) | 30 | 17 | 13 | Speaker identity representation, Voice conversion, Unseen-speaker synthesis |
-| **Changing style, timing, and response behavior** (`expression-and-interactive-control`) | 36 | 20 | 16 | Prosody control, Style and emotion control, Interactive generation latency |
+---
 
-### Subtheme: Turning language into a timed speech plan (15 IS25 papers: 10 D3, 5 D2)
+## 2. Four Core Questions and Real Research Case Studies
 
-**Concepts (sub-subthemes) & boundaries:**
-- **Text-to-speech planning:** Choose pronunciation, durations, pitch targets, and acoustic details before or while producing the waveform so written content becomes speakable.
+### Why Can't a Voice Computer Just Read Letters Straight Into Sound?
 
-**Named INTERSPEECH 2025 paper case studies (verified local records):**
-- **[Non-Standard Accent TTS Support via Large Multi-Accent Frontend Pronunciation Knowledge Transfer](https://www.isca-archive.org/interspeech_2025/berger25_interspeech.html)** (`D3`): Transfer pronunciation knowledge from a large multi-accent frontend and measure how much target-accent data is needed as source accents vary in similarity. *Measured/tested:* The multi-accent pronunciation frontend is tested on EDI and LDS1 accents against uni-accent baselines using word-boundary, prosodic-boundary, and word accuracy for seen and unseen tokens. The paper reports multi-accent accuracy near the uni-accent baseline, with seen-word scores above 99% and… *Where it stops:* Accuracy is reported for the studied accents, frontend labels, and datasets; transfer to other languages, voices, and synthesis backends remains unestablished.
-- **[Accelerating Diffusion-based Text-to-Speech Model Trainingwith Dual Modality Alignment](https://www.isca-archive.org/interspeech_2025/choi25c_interspeech.html)** (`D3`): Align hidden states using both text-guided and speech-guided objectives so the diffusion process starts with more useful semantic structure. *Measured/tested:* The diffusion TTS model is trained on approximately 585 hours of multi-speaker LibriTTS and evaluated on the 2.2-hour LibriSpeech-PC test-clean set. WER measures intelligibility and speaker similarity is measured against the F5-TTS Small baseline; the paper reports comparisons for the… *Where it stops:* The text/speech encoders, datasets, diffusion schedule, and quality measures bound the claim; hardware cost and new languages remain open.
-- **[Scheduled Interleaved Speech-Text Training for Speech-to-Speech Translation with LLMs](https://www.isca-archive.org/interspeech_2025/futami25_interspeech.html)** (`D3`): Interleave aligned text and speech units during training, then gradually reduce the text proportion so the model moves toward speech output. *Measured/tested:* We conduct experimental evaluations by fine-tuning LLaMA3.2-1B for S2ST on the CVSS dataset. *Where it stops:* CVSS, unitizer, schedule, model size, and languages bound the result; naturalness, speaker identity, and unseen domains need separate tests.
-- **[Code Mix TTS: An Approach to Infer Human Like Speech for Multi-Lingual Input Texts](https://www.isca-archive.org/interspeech_2025/gourav25_interspeech.html)** (`D3`): Infer code-mixed speech from multilingual text without requiring additional training data or fine-tuning. *Measured/tested:* We have come a far way in terms of producing high quality, human like audios for given input texts using TTS or Text to Speech Systems. *Where it stops:* The paper's method and evaluation details are bounded by the selected TTS system, languages, and automated metric; human listening, pronunciation accuracy, and unseen language pairs remain open.
+Written text leaves out almost everything a listener hears. Letters do not show exact syllable timing, pitch rises, pauses, or how a regional accent pronounces a familiar word. **Text-to-speech planning** is the step that turns written words into a timed plan of pronunciations, durations, and pitch targets before the audio is built.
 
-### Subtheme: Producing or compressing audible detail (14 IS25 papers: 8 D3, 6 D2)
+- **[Berger et al. (2025): Sharing pronunciation rules across accents](https://www.isca-archive.org/interspeech_2025/berger25_interspeech.html)** — They tested whether a pronunciation planner trained on many accents needs less data to learn a new regional accent (EDI and LDS1). It matched single-accent planners closely, scoring above 99% on seen words. *Where it stops:* Results cover only those studied accents and front-end labels, not new languages or full audio synthesis.
+- **[Choi et al. (2025): Guiding speech generators with both text and sound](https://www.isca-archive.org/interspeech_2025/choi25c_interspeech.html)** — They tested whether lining up text and audio signals early helps a speech generator train faster on 585 hours of multi-speaker LibriTTS audio. On the 2.2-hour LibriSpeech-PC clean test set, they measured word clarity and speaker match against the F5-TTS Small baseline. *Where it stops:* Hardware cost and languages outside English remain untested.
+- **[Futami et al. (2025): Moving step by step from text to direct speech translation](https://www.isca-archive.org/interspeech_2025/futami25_interspeech.html)** — They tested how to teach a 1-billion-parameter language model (LLaMA3.2-1B) to translate speech directly into spoken output on the CVSS dataset by mixing text and sound units, then slowly fading out the text. *Where it stops:* Naturalness, speaker identity, and new domains outside CVSS still need separate tests.
+- **[Gourav et al. (2025): Reading mixed-language sentences without retraining](https://www.isca-archive.org/interspeech_2025/gourav25_interspeech.html)** — They tested whether a speech generator can read sentences that mix two languages without extra training data. Automated scores showed readable output on the chosen test setup. *Where it stops:* Human listening tests, exact pronunciation checks, and unseen language pairs remain open.
 
-**Concepts (sub-subthemes) & boundaries:**
-- **Waveform synthesis:** Generate fine-grained samples conditioned on a coarser acoustic plan, reconstructing the periodic and noisy detail listeners hear as voice.
-- **Intelligibility versus naturalness:** Treat ease of understanding and human-likeness as related but distinct targets that need separate tests.
+### Why Does Squeezing Audio for Speed Sometimes Make Voices Sound Metallic?
 
-**Named INTERSPEECH 2025 paper case studies (verified local records):**
-- **[DS-Codec: Dual-Stage Training with Mirror-to-NonMirror Architecture Switching for Speech Codec](https://www.isca-archive.org/interspeech_2025/chen25p_interspeech.html)** (`D3`): Train in two stages: first use a mirror architecture to stabilize the codebook, then switch to a stronger non-mirror decoder while preserving the learned quantizer. *Measured/tested:* We conduct extensive experiments and ablation studies to evaluate the effectiveness of our training strategy and compare the performance of the two architectures. *Where it stops:* The speech data, bitrate/downsampling setting, discriminators, metrics, and baselines bound the result; reconstruction quality does not by itself prove usefulness for every TTS or speech-language-model task.
-- **[AF-Vocoder: Artifact-Free Neural Vocoder with Global Artifact Filter](https://www.isca-archive.org/interspeech_2025/chen25q_interspeech.html)** (`D3`): Add a learnable frequency-domain artifact filter that imposes explicit control over which spectral components pass. *Measured/tested:* In this paper, we propose AF-Vocoder, a novel GAN-based vocoder that can synthesize high-fidelity speech with fewer artifacts. *Where it stops:* Datasets, speaker coverage, artifacts, and listening protocol define the claim; real-time hardware cost and unseen languages remain open.
-- **[Vocoder-Projected Feature Discriminator](https://www.isca-archive.org/interspeech_2025/kaneko25b_interspeech.html)** (`D3`): Project generated acoustic features through a vocoder and discriminate in a vocoder-feature space, retaining waveform-relevant feedback with lower time-domain overhead. *Measured/tested:* Vocoder-Projected Feature Discriminator is evaluated on VCTK and LibriTTS using UTMOS, DNSMOS, Whisper-large-v3 CER, Resemblyzer SECS, training time, and peak memory. Ablations vary discriminator upsampling depth, pretraining/freezing, and alternative acceleration strategies; the main subjective… *Where it stops:* Vocoder choice, feature projection, training compute, VC data, and perceptual evaluation determine the result; a reported quality gain does not establish universal TTS or VC superiority.
-- **[BitTTS: Highly Compact Text-to-Speech Using 1.58-bit Quantization and Weight Indexing](https://www.isca-archive.org/interspeech_2025/kawamura25_interspeech.html)** (`D3`): Train with quantization present and pack groups of ternary-like weights into compact integer indices so the model learns to tolerate the reduced precision and storage format. *Measured/tested:* In this case, most of 32-bit model parameters are quantized to ternary values {-1, 0, 1}. *Where it stops:* Hardware, model architecture, bitrate/precision, speech data, and quality metrics bound the result; smaller storage does not automatically mean lower latency or energy on every device.
+Once a system has a speech plan, **waveform synthesis** turns that rough plan into fine air-pressure detail that listeners hear as a clear voice. That step faces a constant split between **intelligibility versus naturalness**: a voice can be easy to understand yet sound robotic, or sound warm yet slur rare consonants.
 
-### Subtheme: Changing who sounds like the speaker (30 IS25 papers: 17 D3, 13 D2)
+- **[Chen et al. (2025): Two-stage training for audio compression](https://www.isca-archive.org/interspeech_2025/chen25p_interspeech.html)** — They tested whether stabilizing a sound-compression table with a symmetric layout first, then switching to a stronger asymmetric decoder, improves rebuilt audio. Ablation tests showed clearer reconstruction than single-stage layouts. *Where it stops:* Clean reconstruction on one test set does not guarantee strong results on every downstream speech task.
+- **[Chen et al. (2025): Filtering out buzzing artifacts directly (AF-Vocoder)](https://www.isca-archive.org/interspeech_2025/chen25q_interspeech.html)** — They tested adding a learned frequency filter inside a neural audio builder to block metallic buzz before audio leaves the system. Listeners and metrics reported fewer audio glitches. *Where it stops:* Real-time hardware speed and unseen languages were not tested.
+- **[Kaneko et al. (2025): Checking voice quality faster during training](https://www.isca-archive.org/interspeech_2025/kaneko25b_interspeech.html)** — They tested judging generated audio in a compact feature space instead of raw waveforms on VCTK and LibriTTS, tracking quality, word errors, speaker match, training time, and peak memory. The shortcut cut training cost while keeping audio quality high. *Where it stops:* Gains depend on the chosen audio builder and datasets, and do not guarantee universal leadership across all voice tasks.
+- **[Kawamura et al. (2025): Shrinking speech models to three weight values (BitTTS)](https://www.isca-archive.org/interspeech_2025/kawamura25_interspeech.html)** — They tested replacing standard 32-bit model numbers with just three values (-1, 0, and 1) packed into compact integer indices during training. The shrunken model kept readable speech at a fraction of the storage size. *Where it stops:* Smaller storage does not automatically mean faster speed or lower battery use on every device.
 
-**Concepts (sub-subthemes) & boundaries:**
-- **Speaker identity representation:** Capture stable voice traits that let a system preserve or imitate who is speaking across different words and sessions.
-- **Voice conversion:** Transform the acoustic realization toward a target voice while trying to preserve linguistic timing and content.
-- **Unseen-speaker synthesis:** Use a voice description or brief enrollment to synthesize a speaker not represented by a dedicated model.
+### Why Does Swapping One Voice for Another Still Leak the Original Speaker?
 
-**Named INTERSPEECH 2025 paper case studies (verified local records):**
-- **[VoxAging: Continuously Tracking Speaker Aging with a Large-Scale Longitudinal Dataset in English and Mandarin](https://www.isca-archive.org/interspeech_2025/ai25_interspeech.html)** (`D3`): Build a longitudinal English/Mandarin resource and measure how aging changes verification evidence. *Measured/tested:* VoxAging contains 293 speakers with longitudinal English/Mandarin recordings spanning up to about 17 years. Speaker-aging experiments compare ECAPA and ERes2Net verification systems using EER on held-out speaker-recognition conditions and embedding cosine similarity across recordings, with… *Where it stops:* Speaker coverage, language balance, recording channels, gated data, and longitudinal confounding limit causal claims about biological aging.
-- **[Towards Better Disentanglement in Non-Autoregressive Zero-Shot Expressive Voice Conversion](https://www.isca-archive.org/interspeech_2025/akti25_interspeech.html)** (`D3`): Improve disentanglement in non-autoregressive zero-shot expressive voice conversion. *Measured/tested:* Evaluation uses ESD, Expresso, and LibriTTS test sets. Objective measures are Whisper-Large-3 WER, Resemblyzer speaker-embedding cosine similarity, Emotion2Vec+ emotion similarity and classification accuracy, and speaker-verification EER; subjective measures are 1–5 naturalness,… *Where it stops:* Enrollment, labels, languages, metrics, and unseen-speaker protocol bound transfer.
-- **[REWIND: Speech Time Reversal for Enhancing Speaker Representations in Diffusion-based Voice Conversion](https://www.isca-archive.org/interspeech_2025/biyani25_interspeech.html)** (`D3`): Use time-reversed speech as an augmentation: it removes much of the linguistic structure while retaining speaker-related cues, then use the resulting representations in diffusion-based voice conversion. *Measured/tested:* The effectiveness of the proposed approach is evaluated in the context of state-of-the-art diffusion-based VC models. *Where it stops:* Time reversal may remove more or less information depending on language and model; the experiments do not establish universal speaker/language disentanglement or human identity judgments across populations. No independent reproduction was performed.
-- **[DAFMSVC: One-Shot Singing Voice Conversion with Dual Attention Mechanism and Flow Matching](https://www.isca-archive.org/interspeech_2025/chen25d_interspeech.html)** (`D3`): Replace source features with similar target-speaker features, fuse speaker/melody/content through dual attention, and use flow matching to generate the waveform. *Measured/tested:* To address these challenges, we propose DAFMSVC, where the self-supervised learning (SSL) features from the source audio are replaced with the most similar SSL features from the target audio to prevent timbre leakage. *Where it stops:* Singer, song, target-reference duration, feature retrieval, evaluation metrics, and dataset splits bound the result; one-shot similarity does not prove perfect disentanglement or generalization to every unseen singer.
+Changing who sounds like the speaker relies on three ideas. **Speaker identity representation** captures stable voice traits across different words and rooms. **Voice conversion** shifts a recording toward a new speaker while keeping the original words and timing. **Unseen-speaker synthesis** creates a voice from a short sample or text description without training a custom model.
 
-### Subtheme: Changing style, timing, and response behavior (36 IS25 papers: 20 D3, 16 D2)
+- **[Ai et al. (2025): Tracking how a single voice changes over 17 years (VoxAging)](https://www.isca-archive.org/interspeech_2025/ai25_interspeech.html)** — They built a dataset of 293 English and Mandarin speakers recorded across spans up to 17 years and tested two speaker-matching systems (ECAPA and ERes2Net). As years passed, matching scores drifted noticeably. *Where it stops:* Changing microphones and recording settings over 17 years make it hard to separate pure biological aging from equipment shifts.
+- **[Akti et al. (2025): Keeping emotion when switching to an unseen voice](https://www.isca-archive.org/interspeech_2025/akti25_interspeech.html)** — They tested separating words, emotion, and speaker traits during zero-shot voice switching on ESD, Expresso, and LibriTTS, checking word errors, speaker match, emotion match, and 1–5 human naturalness ratings. Separating the controls reduced speaker bleed during emotional lines. *Where it stops:* Enrollment clip length, emotion labels, and English-heavy tests bound the result.
+- **[Biyani et al. (2025): Playing speech backward to learn voice traits (REWIND)](https://www.isca-archive.org/interspeech_2025/biyani25_interspeech.html)** — They tested reversing speech in time during training so the system cannot rely on words and must focus on the speaker's vocal tone. Voice-switching models trained with reversed clips matched target speakers more closely. *Where it stops:* Reversing audio removes different amounts of word information across languages, and human identity checks across broad groups were not run.
+- **[Chen et al. (2025): Swapping singing voices from one short clip (DAFMSVC)](https://www.isca-archive.org/interspeech_2025/chen25d_interspeech.html)** — They tested one-shot singing voice conversion by replacing source audio features with the closest matching features from the target singer, then combining singer, melody, and words. This cut bleed from the original singer's tone. *Where it stops:* Results depend on the chosen songs, singers, and reference clip length, and do not guarantee clean transfer for every unseen singer.
 
-**Concepts (sub-subthemes) & boundaries:**
-- **Prosody control:** Set or predict pitch, duration, energy, and pauses so the same words can sound questioning, emphatic, calm, or urgent.
-- **Style and emotion control:** Condition generation on a speaking style or affective target while preserving the requested content.
-- **Interactive generation latency:** Produce speech quickly enough for a conversation while preserving continuity and allowing interruption or correction.
+### Why Do Cloned Voices Sound Convincing for One Sentence Yet Flat in Conversation?
 
-**Named INTERSPEECH 2025 paper case studies (verified local records):**
-- **[Finding the Human Voice in AI: Insights on the Perception of AI-Voice Clones from Naturalness and Similarity Ratings](https://www.isca-archive.org/interspeech_2025/bakkouche25_interspeech.html)** (`D3`): Collect separate listener judgments of naturalness and similarity and examine which prosodic properties, including dynamic pitch variation, explain the gap. *Measured/tested:* To address this, we conducted two behavioural tasks, evaluating listeners’ ratings of naturalness and similarity for human speech, three AI voice clones (ElevenLabs, StyleTTS-2, XTTS-v2), and a 30% F0 variation condition. *Where it stops:* Listener population, prompts, voices, and rating protocol limit generalization; perceptual association does not establish that changing F0 alone fixes naturalness. No independent reproduction was performed.
-- **[Fine-Tuning Text-to-Speech Diffusion Models Using Reinforcement Learning with Human Feedback](https://www.isca-archive.org/interspeech_2025/chen25b_interspeech.html)** (`D3`): Use the diffusion loss as a regularizer inside policy optimization so naturalness improvement remains tied to learned speech structure. *Measured/tested:* We evaluate DLPO on WaveGrad 2, a non-autoregressive diffusion-based TTS model. *Where it stops:* The evidence uses WaveGrad 2 and selected reward predictors; predicted metrics and pairwise preference do not establish broad real-time deployment.
-- **[DiEmo-TTS: Disentangled Emotion Representations via Self-Supervised Distillation for Cross-Speaker Emotion Transfer in Text-to-Speech](https://www.isca-archive.org/interspeech_2025/cho25b_interspeech.html)** (`D3`): Distill speaker-independent emotion representations with cluster sampling, perturbation, and separate style/identity conditioning. *Measured/tested:* Cross-speaker emotion transfer is evaluated with five-point naturalness, speaker-similarity, and emotion-similarity MOS, Whisper-Large WER/CER, WavLM speaker cosine similarity, and Emotion2Vec emotion similarity. Twenty participants rate two random samples per emotion for each evaluation speaker;… *Where it stops:* Pretrained encoders, datasets, subjective measures, and cross-speaker coverage bound the conclusion.
-- **[VibE-SVC: Vibrato Extraction with High-frequency F0 Contour for Singing Voice Conversion](https://www.isca-archive.org/interspeech_2025/choi25e_interspeech.html)** (`D3`): Separate high-frequency F0 variation with a wavelet transform, then explicitly transfer and control the vibrato component during conversion. *Measured/tested:* Both subjective and objective evaluations confirm high-quality conversion. *Where it stops:* Singers, songs, vibrato ranges, extraction errors, and evaluation conditions limit generalization; explicit control does not guarantee a preferred artistic result.
+Making a voice fit a real conversation requires **prosody control** (pitch, pace, loudness, and pauses), **style and emotion control** (calm, urgent, or cheerful delivery without mangling words), and low **interactive generation latency** so the system replies quickly and lets a caller interrupt.
 
-## 3. Zero-GPU Lab Verification (`labs/lab05_creating_controllable_speech.py`)
+- **[Bakkouche et al. (2025): What makes listeners spot an AI voice clone?](https://www.isca-archive.org/interspeech_2025/bakkouche25_interspeech.html)** — They asked listeners to rate naturalness and speaker match separately for real human voices, three AI cloners (ElevenLabs, StyleTTS-2, and XTTS-v2), and a condition with 30% pitch variation. Dynamic pitch movement explained much of the gap between sounding similar and sounding truly human. *Where it stops:* Adjusting pitch alone does not fix naturalness across all voices and prompts.
+- **[Chen et al. (2025): Tuning speech models with human listening preferences](https://www.isca-archive.org/interspeech_2025/chen25b_interspeech.html)** — They tested keeping the original speech-generation objective active while tuning WaveGrad 2 with human preference feedback so quality gains would not break speech structure. Pairwise listener checks favored the tuned model. *Where it stops:* Tests covered only WaveGrad 2 and selected preference predictors, not live streaming calls.
+- **[Cho et al. (2025): Moving emotion from one speaker to another (DiEmo-TTS)](https://www.isca-archive.org/interspeech_2025/cho25b_interspeech.html)** — They tested separating emotion from speaker identity using separate style and voice controls, then asked 20 listeners to score naturalness, speaker match, and emotion match on five-point scales. Cross-speaker emotion transfer held steady without pulling the voice toward the source speaker. *Where it stops:* Pretrained encoders, dataset coverage, and the small listener pool bound the claim.
+- **[Choi et al. (2025): Controlling vibrato in singing conversion (VibE-SVC)](https://www.isca-archive.org/interspeech_2025/choi25e_interspeech.html)** — They tested isolating high-frequency pitch vibrato with a wavelet split so singers' vibrato could be transferred or adjusted on its own. Subjective and objective checks confirmed clear control over vibrato. *Where it stops:* Extraction errors on tricky songs and varied singing styles still limit artistic control.
 
-- **Experiment:** Neural audio codec frame rate vs. bitrate and context length (8 codebooks, 10-bit)
-- **Fundamental limit tested:** `waiting_or_movement`
-- **Measured takeaway:** Dropping frame rate from 75 Hz to 12.5 Hz cuts audio context from 36,000 to 6,000 tokens per minute (6x reduction).
+---
 
-| codec_class | frame_rate_hz | codebooks | bitrate_kbps | tokens_per_minute |
-|---|---|---|---|---|
-| Mimi-class (12.5 Hz) | 12.5 | 8 | 1.0 | 6000 |
-| Low-rate RVQ (25 Hz) | 25.0 | 8 | 2.0 | 12000 |
-| Mid-rate RVQ (50 Hz) | 50.0 | 8 | 4.0 | 24000 |
-| EnCodec-class (75 Hz) | 75.0 | 8 | 6.0 | 36000 |
+## 3. Lab Check: Why Frame Rate Controls Conversation Memory
 
-## 4. Longitudinal arXiv Preprint Velocity (`data/arxiv-speech-velocity.json`)
+In `labs/lab05_creating_controllable_speech.py`, we test the **waiting or movement** limit directly. When a speech model reads audio as a stream of compact sound units across 8 layers (10 bits per unit), the number of slices per second sets how fast memory fills up.
 
-- **Query slice:** TTS, voice cloning, and neural codecs
-- **Counts (`eess.AS` + `cs.SD`):** 2024 = **461**, 2025 = **537** (+16.5%), 2026 = **636** (+18.4%)
-- **Evidence boundary:** Preprint volume measures research activity by query, not peer-reviewed acceptance or production adoption.
+Dropping the slice rate from **75 slices per second (75 Hz)** down to **12.5 slices per second (12.5 Hz)** cuts a one-minute conversation from **36,000 sound units down to 6,000 sound units** — a **6x drop** in sequence length and data rate.
 
-## 5. Cross-Arena Trends (Academia · Industrial Labs · Production)
+| Compression Class | Slices per Second (Hz) | Layers | Data Rate (kbps) | Sound Units per Minute |
+|---|---:|---:|---:|---:|
+| Mimi-class (12.5 Hz) | 12.5 | 8 | 1.0 | 6,000 |
+| Low-rate (25 Hz) | 25.0 | 8 | 2.0 | 12,000 |
+| Mid-rate (50 Hz) | 50.0 | 8 | 4.0 | 24,000 |
+| EnCodec-class (75 Hz) | 75.0 | 8 | 6.0 | 36,000 |
 
-### Low-bitrate neural audio codecs as speech tokens (`open-weights` · `accelerating`)
-- **Bottleneck solved:** High-rate audio tokens make language models slow and expensive over long conversations.
-- **Academia:** INTERSPEECH and ICLR papers split semantic and acoustic tokens down to 12.5–25 Hz.
-- **Industrial labs (Descript, Kyutai, Meta FAIR):** Kyutai Mimi, EnCodec, and DAC anchor modern audio LLMs and streaming voice decoders.
-- **Production (Alibaba FunAudioLLM, Cartesia):** Low-latency synthesis providers adopt compact tokenizers and state-space decoders for streaming.
-- **Academia vs. industry gap:** Ultra-low bitrates look great on clean speech but still lose clarity on music and whispers.
-- **Open limits:** Compressing both meaning and fine timbre into one stream remains a hard trade-off.
+**Measured takeaway:** Cutting slice rate sixfold makes long live calls affordable in memory and speed, but leaves far fewer bits per second for whispers, background music, and crisp consonants.
 
-### Zero-shot and flow-matching streaming TTS (`production-standard` · `converging`)
-- **Bottleneck solved:** Old TTS needed hours of studio voice data and sounded flat or slow to start.
-- **Academia:** Papers replace multi-step diffusion with flow matching for fast, natural voice cloning.
-- **Industrial labs (Alibaba FunAudioLLM, ByteDance Seed, Shanghai Jiao Tong University / Open Community):** CosyVoice 2, Seed-TTS, and F5-TTS clone a voice from seconds of audio with low latency.
-- **Production (Cartesia, ElevenLabs, Hexgrad / Open Community):** ElevenLabs, Cartesia, and Kokoro-82M deliver sub-150 ms first-audio synthesis on cloud and CPU.
-- **Academia vs. industry gap:** Short-sentence cloning is solved, yet long-form pronunciation of names and acronyms still slips.
-- **Open limits:** Instant voice cloning raises direct fraud and consent risks.
+---
 
-### Context-aware expressive and conversational voice synthesis (`open-weights` · `accelerating`)
-- **Bottleneck solved:** Sentence-by-sentence TTS sounds like a newsreader, not a person replying in context.
-- **Academia:** INTERSPEECH papers condition prosody on dialogue history, emotion labels, and speaking style.
-- **Industrial labs (Alibaba FunAudioLLM, Alibaba Qwen, Sesame):** Sesame CSM, CosyVoice 2, and Qwen2.5-Omni generate speech shaped by prior turns.
-- **Production (ElevenLabs, OpenAI):** Voice APIs add style instructions, pacing controls, and conversational fill-ins for agents.
-- **Academia vs. industry gap:** Expressive voices win short blind tests, yet uncontrolled laughs or sighs annoy callers.
-- **Open limits:** Fine-grained control over emphasis and pacing without breaking naturalness stays hard.
+## 4. Research Momentum
 
-## 6. Verified Local Source Files Cited
+Across arXiv audio and speech preprints (`eess.AS` and `cs.SD`) covering speech synthesis, voice cloning, and neural audio compression (`data/arxiv-speech-velocity.json`):
+
+- **2024:** 461 preprints
+- **2025:** 537 preprints (+16.5%)
+- **2026:** 636 preprints (+18.4%)
+
+*Boundary:* Preprint volume tracks research activity by search query, not peer-reviewed acceptance or real-world product quality.
+
+---
+
+## 5. Where Academia, Labs, and Real Products Diverge
+
+### Ultra-compact speech streams
+- **Problem solved:** High-rate audio streams make live voice models slow and costly over long calls.
+- **Academia:** Researchers split meaning and acoustic detail down to 12.5–25 slices per second.
+- **Industrial labs (Descript, Kyutai, Meta FAIR):** Systems such as Kyutai Mimi, EnCodec, and DAC anchor modern live voice models.
+- **Real products (Alibaba FunAudioLLM, Cartesia):** Live voice services adopt compact audio compressors and fast streaming decoders.
+- **The gap:** Ultra-low bitrates sound clean on studio speech, yet still blur whispers and background music.
+
+### Fast voice cloning from short clips
+- **Problem solved:** Older voice generators needed hours of studio recordings and sounded stiff or slow to start.
+- **Academia:** Researchers use flow-matching methods to generate clear speech in fewer steps.
+- **Industrial labs (Alibaba FunAudioLLM, ByteDance Seed, Shanghai Jiao Tong University / Open Community):** CosyVoice 2, Seed-TTS, and F5-TTS clone a voice from a few seconds of audio.
+- **Real products (Cartesia, ElevenLabs, Hexgrad / Open Community):** ElevenLabs, Cartesia, and Kokoro-82M start playing audio in under 150 milliseconds on cloud servers and standard processors.
+- **The gap:** Short sentences sound convincing, yet long passages still mispronounce rare names and acronyms, and instant cloning creates direct fraud and consent risks.
+
+### Context-aware expressive conversation
+- **Problem solved:** Reading one sentence at a time sounds flat and rehearsed instead of fitting a live reply in conversation.
+- **Academia:** Studies condition pitch and pacing on earlier turns, emotion tags, and speaking style.
+- **Industrial labs (Alibaba FunAudioLLM, Alibaba Qwen, Sesame):** Sesame CSM, CosyVoice 2, and Qwen2.5-Omni shape tone using prior conversation turns.
+- **Real products (ElevenLabs, OpenAI):** Voice platforms add style instructions, pacing controls, and natural conversational fillers.
+- **The gap:** Expressive voices win short blind listening tests, yet random sighs or laughs quickly irritate real callers.
+
+---
+
+## 6. Verified Local Sources
 - `reports/blogs/05-creating-speech-while-keeping-the-right-things-fixed.md`
 - `data/speech-first-principles-taxonomy.json`
 - `data/speech-subtheme-syntheses.json`

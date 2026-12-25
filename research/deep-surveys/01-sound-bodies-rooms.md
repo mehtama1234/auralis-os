@@ -1,116 +1,140 @@
-# Deep Survey 1/8: Sound, bodies, rooms, and recording
+# Why Your Own Voice Sounds Like a Stranger in a Tiled Bathroom
 
-> **Theme ID:** `sound-and-production` · **INTERSPEECH 2025 placements:** 103 (56 D3 full-paper) · **Primary local essay:** `reports/blogs/01-sound-bodies-rooms-and-recording.md`
+> **Lecture 1 of 8** · **Theme ID:** `sound-and-production` · **Fundamental Limit:** Missing physical information
 
-## 1. First-Principles Problem & Tradeoff
+## 1. The Everyday Puzzle
 
-- **Core question:** How does a human or other source turn a physical event into the signal a machine receives?
-- **Ordinary problem:** Speech reaches a microphone as changing air pressure after vocal-fold vibration, mouth shape, room reflections, and electronics have already mixed together.
-- **Failed shortcut:** Treating the waveform as an unstructured list of samples hides which changes came from the talker, the room, or the recording device.
-- **Recurring move:** Separate source, filter, geometry, and time scale so a measured signal can be related back to a physical cause.
-- **Core tradeoff:** A useful physical description can be wrong when bodies, rooms, or microphones violate its assumptions.
+Record yourself reading one sentence in a quiet bedroom. Then read the exact same sentence in a tiled bathroom on a cheap phone. Play both clips back. Your voice sounds bright and clear in the bedroom, yet hollow and blurry in the bathroom.
 
-## 2. Subthemes, Concepts & Named INTERSPEECH 2025 Paper Case Studies
+Nothing changed inside your throat. What changed is the physical path between your vocal folds and the tiny sensor inside your phone.
 
-| Subtheme | IS25 Reviewed | D3 Full-Paper | D2 Abstract | Mapped Concepts |
-|---|---:|---:|---:|---|
-| **Making a physical sound** (`source-generation`) | 15 | 9 | 6 | Periodic vocal-fold source, Vocal-tract filtering |
-| **Coordinating moving speech parts** (`articulatory-dynamics`) | 29 | 11 | 18 | Articulatory coordination |
-| **Representing a changing signal** (`time-frequency-measurement`) | 27 | 18 | 9 | Local frequency content, Multiple time scales, Sampling and quantization |
-| **Changing the path from source to sensor** (`room-channel-and-sensing`) | 32 | 18 | 14 | Reverberant room mixture, Microphone and channel coloration, Non-airborne speech sensing |
+A microphone never hears your voice by itself. It only measures one single stream of air pressure moving back and forth. By the time air hits the microphone, four separate physical events have already blended into one wave:
+- Your throat creates the raw buzz.
+- Your tongue, lips, and jaw shape that buzz into vowels and consonants.
+- Hard walls bounce delayed copies of your voice back into the room.
+- The microphone and phone wire boost some tones and cut off others.
 
-### Subtheme: Making a physical sound (15 IS25 papers: 9 D3, 6 D2)
+**Why simple shortcuts fail:** If software treats a recording as a flat list of numbers, it cannot tell which change came from your mouth and which change came from the tile wall.
 
-**Concepts (sub-subthemes) & boundaries:**
-- **Periodic vocal-fold source:** A speaker can repeatedly open and close the vocal folds; the repetition supplies pitch and harmonic energy while its exact timing varies.
-- **Vocal-tract filtering:** The tongue, lips, jaw, and throat reshape source energy so some frequency regions are strengthened and others weakened; those regions carry much of vowel identity.
+**The core move:** Split the recording back into its physical causes—voice buzz, mouth shape, time window, and room path.
 
-**Named INTERSPEECH 2025 paper case studies (verified local records):**
-- **[Analysis of Avian Biphonic Vocalization Using Computational Modelling](https://www.isca-archive.org/interspeech_2025/a25_interspeech.html)** (`D3`): Build a finite-element model with dual sources and vary tract geometry to connect physical parameters to observed bandwidth and resonance. *Measured/tested:* COMSOL frequency-domain pressure-acoustics simulations vary tracheal length, glottis radius, and beak angle; simulated resonance peaks are compared with house-sparrow and domestic-canary vocalizations. The reported comparison is spectral/formant frequency and SPL behavior, not a human-listener… *Where it stops:* The model concerns avian vocalization rather than human speech; micro-CT reconstruction, source assumptions, and validation recordings constrain the result. No independent reproduction was performed.
-- **[Vocal-tract model with two directions: Static design for a dummy head and dynamic design for a speaking machine](https://www.isca-archive.org/interspeech_2025/arai25_interspeech.html)** (`D3`): Show the two ends of the design space: a fixed one-vowel dummy head and a cam-driven model whose blocks change shape in real time. *Measured/tested:* Physical models of the human vocal tract have been developed for many purposes, including education in acoustics and phonetics, speech and language pathology, and speech science/technology. *Where it stops:* This is a two-page demonstration with no shared quantitative evaluation or claim of human-speech equivalence.
-- **[Evaluation of a model for sound radiation from the vocal tract wall](https://www.isca-archive.org/interspeech_2025/birkholz25_interspeech.html)** (`D3`): Represent each tract section as a damped spring-mass system and fit wall parameters to real speaker voicebars. *Measured/tested:* This study evaluated a simulation model for sound radiation from the vocal tract wall in the context of articulatory speech synthesis. *Where it stops:* The six speakers, selected consonants/vowels, frequency range, and fitted parameters bound the claim; other speech sounds and independent physical validation remain open.
-- **[Influence of wall coverings of 3D-printed vocal tract models on measured transfer functions](https://www.isca-archive.org/interspeech_2025/birkholz25b_interspeech.html)** (`D3`): Dampen or mechanically constrain the replica and test whether the expected resonances become cleaner and more repeatable. *Measured/tested:* In this empirical study, two methods to reduce these artifacts were compared, namely wrapping the models with sound-absorbing fabric and embedding the models in sand. *Where it stops:* Printed geometries, ten vowels, materials, reciprocity setup, and repeatability metric bound the claim; improved measurement does not prove the replica matches a human tract.
+**The hard tradeoff:** Every physical model makes assumptions about bodies, rooms, and sensors. When a real room or speaker breaks those assumptions, the model can guess wrong.
 
-### Subtheme: Coordinating moving speech parts (29 IS25 papers: 11 D3, 18 D2)
+---
 
-**Concepts (sub-subthemes) & boundaries:**
-- **Articulatory coordination:** Speech is a timed coordination of several moving constrictions, not a sequence of isolated sounds; overlap lets one gesture affect its neighbors.
+## 2. Four Physical Questions That Shape Every Recording
 
-**Named INTERSPEECH 2025 paper case studies (verified local records):**
-- **[Reconstruction of the Complete Vocal Tract Contour Through Acoustic to Articulatory Inversion Using Real-Time MRI Data](https://www.isca-archive.org/interspeech_2025/azzouz25_interspeech.html)** (`D3`): Train acoustic-to-articulatory models against complete vocal-tract contours from real-time MRI and compare individual and joint articulator prediction. *Measured/tested:* The average RMSE precision on the test set is 1.65 mm to be compared with the pixel size which is 1.62 mm. *Where it stops:* Speakers, MRI protocol, segmentation, speech styles, and model assumptions limit generalization; contour accuracy is not a complete articulatory theory.
-- **[Enhancing Acoustic-to-Articulatory Inversion with Multi-Target Pretraining for Low-Resource Settings](https://www.isca-archive.org/interspeech_2025/bandekar25_interspeech.html)** (`D3`): Pretrain the inversion model against three related targets—phoneme labels, articulatory features, and critical articulator labels—so it receives useful structure without carrying the external extractor at deployment. *Measured/tested:* We evaluate our approach against both baseline and SSL-based models across various data conditions. *Where it stops:* The articulatory targets, speakers, language, and feature choices define the tested boundary; predicted movement is not equivalent to direct imaging. Reported gains and speed claims are author-reported and were not independently reproduced.
-- **[Articulatory modeling of the S-shaped F2 trajectories observed in Öhman's spectrographic analysis of VCV syllables](https://www.isca-archive.org/interspeech_2025/berthommier25_interspeech.html)** (`D3`): Generate the same VCV sequences with an articulatory model, separate vowel transitions from consonant influence, and compare the resulting trajectories and locus equations. *Measured/tested:* The computational articulatory model generates 75 VCV syllables over five vowels and four consonant configurations, computes F1–F3 trajectories with a transmission-line model, and compares synthetic F2/F3 transition clusters with aggregated Öhman observations. The evaluation is geometric/formant… *Where it stops:* Model geometry, trajectory planning, corpus, and synthetic-to-observed comparison limit claims; matching a trajectory does not identify a unique human motor plan.
-- **[Speech Reduction in French: The Relationship Between Vowel Space and Articulation Dynamics](https://www.isca-archive.org/interspeech_2025/bodur25_interspeech.html)** (`D3`): Model spatial vowel distinctiveness and temporal rate together and test whether their interaction predicts non-lexicalized reductions. *Measured/tested:* The study extracts 113,296 French oral vowels from eight hours of Corpus of Interactional Data, retains 112,346 after duration filtering, and identifies 6,373 in reduced sequences. Lobanov-normalized formants support pVSA, vowel-distinctiveness, and reduction-rate analyses across speakers and… *Where it stops:* The French speakers, spontaneous tasks, reduction definition, and acoustic measures bound the result; other languages and conversational settings remain open.
+### Why Your Throat Makes a Buzz While Your Mouth Writes the Vowels
+*Subtheme: Making a physical sound*
 
-### Subtheme: Representing a changing signal (27 IS25 papers: 18 D3, 9 D2)
+Two physical parts work together every time you speak:
+- **Periodic vocal-fold source:** Your vocal folds open and close rapidly as air leaves your lungs. That steady beat sets your voice pitch, though its exact timing shifts slightly from moment to moment.
+- **Vocal-tract filtering:** Your tongue, lips, jaw, and throat change the shape of the air tube above your vocal folds. That shape strengthens some tones and weakens others, which is how listeners tell an "ee" from an "oo."
 
-**Concepts (sub-subthemes) & boundaries:**
-- **Local frequency content:** Short windows expose which frequencies are present near each moment, making pitch, resonances, and noise easier to compare than raw samples alone.
-- **Multiple time scales:** Fast events such as consonant closures and slow changes such as intonation require measurements at different temporal resolutions.
-- **Sampling and quantization:** A digital recording keeps a finite set of amplitude measurements, so the sampling rate and numeric precision set what can still be recovered.
+**What researchers tested at INTERSPEECH 2025:**
+- **[Avian Biphonic Vocalization Modeling](https://www.isca-archive.org/interspeech_2025/a25_interspeech.html):** Can a computer model of two sound sources and a shifting airway explain how songbirds produce two tones at once? Researchers varied windpipe length, opening width, and beak angle in pressure simulations and compared peak tones against house-sparrow and domestic-canary calls. The result stays bound to bird anatomy and the specific recordings used, not human speech.
+- **[Static and Dynamic Physical Vocal-Tract Models](https://www.isca-archive.org/interspeech_2025/arai25_interspeech.html):** How can students feel and hear how mouth shape creates vowels? The author built two physical models: a fixed dummy head for one vowel and a moving block model driven by cams that changes shape live. This is a two-page teaching demonstration rather than a measured match to real human speech.
+- **[Sound Radiation from the Vocal-Tract Wall](https://www.isca-archive.org/interspeech_2025/birkholz25_interspeech.html):** Some sound leaks straight through your neck and cheek walls during closed consonants. Researchers modeled each airway section as a damped spring and fitted wall stiffness to voice recordings from six speakers. The claim stays limited to those six speakers, selected vowels and consonants, and one tested tone range.
+- **[Wall Coverings on 3D-Printed Vocal-Tract Models](https://www.isca-archive.org/interspeech_2025/birkholz25b_interspeech.html):** Hard 3D-printed airway replicas vibrate on their own and add fake tones to lab measurements. Researchers wrapped printed ten-vowel models in sound-absorbing fabric or buried them in sand to quiet the plastic walls. Both covers made lab readings cleaner and more repeatable, though a quieter plastic tube still does not equal living human tissue.
 
-**Named INTERSPEECH 2025 paper case studies (verified local records):**
-- **[On Enhancing the Performance of Children's ASR Task in Limited Data Scenario](https://www.isca-archive.org/interspeech_2025/ankita25_interspeech.html)** (`D3`): Augment in-domain data, add glottal-activity information to spectral features, and normalize features with fMLLR. *Measured/tested:* As a consequence of applying fMLLR and then concatenating the normalized MFCC features with glottal activity parameters, a relative reduction in character error rate by 40% over the baseline is obtained. *Where it stops:* The evidence is limited to the child's speech data and tested feature pipeline; languages, age ranges, and transfer to new schools or microphones are not established.
-- **[Influence of Proficiency and L2 Experience on Dynamic Spectral Cue Utilization in L2 Vowel Perception and Production](https://www.isca-archive.org/interspeech_2025/bakkouche25b_interspeech.html)** (`D3`): Track vowel-inherent spectral change across the vowel and compare perception-production alignment with proficiency and immersion experience. *Measured/tested:* The acquisition of English vowels as an L2 is complex, yet most studies focus on static measures, with little attention to dynamic spectral cues like Vowel-Inherent Spectral Change (VISC). *Where it stops:* The learner group, contrasts, language experience, and measurements bound the result; other L1s and natural interaction need separate evidence.
-- **[Frequency-Domain Enhanced Extreme Bandwidth Extension Network with ICCRN for Superior Speech Quality](https://www.isca-archive.org/interspeech_2025/bao25_interspeech.html)** (`D3`): Use frequency-domain enhancement with an ICCRN-style recurrent representation to preserve global spectral structure while reconstructing the absent band. *Measured/tested:* Evaluations on the French LibriSpeech dataset show significant improvements, including clearer spectrograms, fewer generator parameters, and lower computational costs, advancing the state of the art in bandwidth extension. *Where it stops:* French LibriSpeech, sampling setup, listeners, and author-reported metrics bound the result; other languages remain open.
-- **[Introducing EMOPARKNZ: the Emotional Speech Database from New Zealand English Speakers with Parkinson’s Disease](https://www.isca-archive.org/interspeech_2025/bendom25_interspeech.html)** (`D3`): Create a dedicated New Zealand English database with multiple emotions, speakers, and acoustic analysis, then test human recognition. *Measured/tested:* A preliminary perception test with 22 New Zealand English listeners achieved 63% classification accuracy across the five emotions, aligning with the performance reported for similar emotional speech databases. *Where it stops:* Thirteen speakers, New Zealand English, Parkinson's disease, and the selected emotions bound the resource; clinical severity and broader populations remain open.
+---
 
-### Subtheme: Changing the path from source to sensor (32 IS25 papers: 18 D3, 14 D2)
+### Why Your Tongue Starts the Next Sound Before Finishing the Last One
+*Subtheme: Coordinating moving speech parts*
 
-**Concepts (sub-subthemes) & boundaries:**
-- **Reverberant room mixture:** The microphone hears direct sound plus delayed reflections, so a word can overlap its own earlier energy and blur boundaries.
-- **Microphone and channel coloration:** A device emphasizes some frequencies, clips loud peaks, or transmits only a narrow band, changing the evidence available to a recognizer.
-- **Non-airborne speech sensing:** Neck vibration, ultrasound, radar, or muscle signals can observe speech when airborne audio is missing, but they observe a different projection of the act.
+- **Articulatory coordination:** Speech is not a row of separate, isolated sounds. Your tongue, lips, and jaw overlap their movements, so each sound physically bends the sound before and after it.
 
-**Named INTERSPEECH 2025 paper case studies (verified local records):**
-- **[On the Language and Gender Biases in PSTN, VoIP and Neural Audio Codecs](https://www.isca-archive.org/interspeech_2025/altwlkany25_interspeech.html)** (`D3`): Transcode millions of multilingual files through PSTN, VoIP, and neural codecs, then compare quality by language and gender. *Measured/tested:* The study transcodes 2,061,600 VoxForge files and 75,600 DARPA-TIMIT files through PSTN, VoIP, and neural codecs at specified bitrates, then computes ViSQOL speech-mode quality. Language effects are analyzed across 17 languages and gender effects on TIMIT metadata; codec/bitrate and subgroup are… *Where it stops:* Codec set, languages, gender labels, quality measure, and files define the boundary; causal mechanisms and mitigation in deployed networks remain open.
-- **[AISHELL-5: The First Open-Source In-Car Multi-Channel Multi-Speaker Speech Dataset for Automatic Speech Diarization and Recognition](https://www.isca-archive.org/interspeech_2025/dai25c_interspeech.html)** (`D3`): Release a multi-channel, multi-speaker in-car corpus with near-field references, far-field door microphones, real driving conditions, noise recordings, and a reproducible separation-plus-ASR baseline. *Measured/tested:* This paper delineates AISHELL-5, the first open-source in-car multi-channel multi-speaker Mandarin automatic speech recognition (ASR) dataset. *Where it stops:* The corpus is Mandarin and vehicle-specific, with its seating, microphones, and scenario design defining the boundary. The baseline does not establish that one separation method is best in all cars, and dataset availability is not independent reproduction of the reported scores.
-- **[Voxplorer: Voice data exploration and projection in an interactive dashboard](https://www.isca-archive.org/interspeech_2025/deluca25_interspeech.html)** (`D3`): Put feature extraction, dimensionality reduction, filtering, and projection into an interactive dashboard. *Measured/tested:* Voxplorer is evaluated as an interactive voice-data exploration dashboard: feature extraction, dimensionality reduction, filtering, and projection are tested on the paper's voice datasets through the supported visual-analysis workflow. The evidence concerns exploratory usability and inspectable… *Where it stops:* Usability, projection choices, and feature-tool assumptions determine what researchers see; the dashboard does not establish causal voice categories.
-- **[Improving Low-Resource Dialect Classification Using Retrieval-based Voice Conversion](https://www.isca-archive.org/interspeech_2025/fischbach25_interspeech.html)** (`D3`): Use retrieval-based voice conversion to put examples into a more uniform target-speaker space, then combine it with ordinary augmentations and test whether dialect classification improves. *Measured/tested:* Dialect classification uses 10-second segments with speaker-disjoint train/validation/test partitions; each validation/test split samples speakers by dialect and the experiment repeats 250 random subsets. Retrieval-based voice conversion is compared with frequency masking and segment-removal… *Where it stops:* Dialect data, target speaker, conversion fidelity, train/test speaker split, and classifier architecture bound the claim; higher accuracy does not prove that all dialect cues survived conversion.
+**What researchers tested at INTERSPEECH 2025:**
+- **[Reconstructing the Full Vocal-Tract Outline from Real-Time MRI](https://www.isca-archive.org/interspeech_2025/azzouz25_interspeech.html):** Can software guess the exact shape of a speaker's entire mouth and throat from audio alone? Using real-time magnetic scans of speaking throats, the model tracked the full airway outline within 1.65 millimeters on average, nearly matching the 1.62-millimeter scan pixel size. The accuracy stays limited to the tested speakers, scan setup, and speaking styles.
+- **[Predicting Mouth Motion in Low-Data Settings](https://www.isca-archive.org/interspeech_2025/bandekar25_interspeech.html):** Direct throat scans are rare and costly, so small speech datasets struggle to learn mouth movement. Researchers trained a model first on three simpler clues—speech sounds, mouth-position tags, and key moving parts—so it needed no extra helper tool later. Gains were author-reported on one language and speaker set, and predicted motion is not direct imaging.
+- **[Modeling S-Shaped Tongue Transitions in Syllables](https://www.isca-archive.org/interspeech_2025/berthommier25_interspeech.html):** Why do vowel tones trace smooth S-shaped curves across a middle consonant? Researchers generated 75 vowel-consonant-vowel syllables across five vowels and four consonant shapes, separating smooth vowel motion from consonant closure. The synthetic curves matched classic human measurements, yet matching a curve does not show that human brains use the exact same motor plan.
+- **[Fast Speech and Dropped Sounds in French](https://www.isca-archive.org/interspeech_2025/bodur25_interspeech.html):** When people talk fast in casual chat, why do whole syllables shrink or vanish? Analyzing 112,346 oral vowels from eight hours of casual French conversation, researchers found 6,373 vowels inside reduced sequences tied to both speaking speed and mouth-space size. The finding holds for those French speakers and casual tasks, leaving other languages open.
 
-## 3. Zero-GPU Lab Verification (`labs/lab01_sound_bodies_rooms.py`)
+---
 
-- **Experiment:** Window length vs. frequency separation (400 Hz and 480 Hz tones)
-- **Fundamental limit tested:** `information`
-- **Measured takeaway:** A 10 ms window merges both tones into one peak; 25 ms and 64 ms windows resolve both.
+### Why You Cannot Measure Fast Consonants and Fine Pitch at the Exact Same Moment
+*Subtheme: Representing a changing signal*
 
-| window_ms | samples | bin_spacing_hz | peaks_found_hz | resolved_both_tones |
-|---|---|---|---|---|
-| 10 | 80 | 100.0 | [500.0] | False |
-| 25 | 200 | 40.0 | [440.0] | False |
-| 64 | 512 | 15.6 | [406.2, 484.4] | True |
+Before software can understand a voice, it must chop the air wave into short snapshots and store them as numbers. Three rules govern that step:
+- **Local frequency content:** Cutting audio into short windows reveals which tones are active at each moment, separating voice pitch from room hiss.
+- **Multiple time scales:** A sharp "p" or "t" burst lasts a few thousandths of a second, while a rising question tone lasts half a second. One single window size cannot capture both cleanly.
+- **Sampling and quantization:** Digital audio keeps only a fixed number of snapshots per second at fixed loudness steps. Any detail finer than those steps is gone forever.
 
-## 4. Longitudinal arXiv Preprint Velocity (`data/arxiv-speech-velocity.json`)
+**What researchers tested at INTERSPEECH 2025:**
+- **[Helping Speech Recognition on Small Children's Datasets](https://www.isca-archive.org/interspeech_2025/ankita25_interspeech.html):** Children have higher voices and shorter throats, which breaks recognizers trained on adults when data is scarce. By normalizing child sound features and adding vocal-fold activity clues, the team cut character errors by 40% relative to their baseline. The evidence is limited to that specific child dataset and does not establish transfer to new schools, ages, or microphones.
+- **[How Second-Language Learners Track Shifting Vowels](https://www.isca-archive.org/interspeech_2025/bakkouche25b_interspeech.html):** English vowels do not sit still; their tone glides from start to finish. Researchers tested whether second-language learners use that inner tone glide as their skill and immersion grow. The result is bounded to the tested learner group and vowel contrasts, not every native language.
+- **[Rebuilding Missing High Tones in Narrow Recordings](https://www.isca-archive.org/interspeech_2025/bao25_interspeech.html):** Old phone lines cut off high tones, making "s" and "f" sounds blur together. Researchers trained a tone-map network to rebuild the missing upper band on French read speech using fewer parameters and less compute. Results were author-reported on French LibriSpeech and remain untested across other languages.
+- **[EMOPARKNZ: Emotional Speech from Speakers with Parkinson's Disease](https://www.isca-archive.org/interspeech_2025/bendom25_interspeech.html):** Parkinson's disease softens voice loudness and flattens pitch, making emotions hard to read. Researchers recorded 13 New Zealand English speakers with Parkinson's across five emotions; 22 local listeners identified the right emotion 63% of the time. The small 13-speaker sample bounds what can be generalized across disease stages or regions.
 
-- **Query slice:** Acoustics, rooms, and front-ends
-- **Counts (`eess.AS` + `cs.SD`):** 2024 = **160**, 2025 = **187** (+16.9%), 2026 = **221** (+18.2%)
-- **Evidence boundary:** Preprint volume measures research activity by query, not peer-reviewed acceptance or production adoption.
+---
 
-## 5. Cross-Arena Trends (Academia · Industrial Labs · Production)
+### Why Walls, Phone Wires, and Cheap Mics Rewrite Your Voice
+*Subtheme: Changing the path from source to sensor*
 
-### Learned acoustic front-ends and neural codecs (`open-weights` · `accelerating`)
-- **Bottleneck solved:** Hand-tuned spectrograms drop fine phase and pitch detail needed by modern models.
-- **Academia:** INTERSPEECH and ICASSP papers compare learned filterbanks against mel features on noise and pitch.
-- **Industrial labs (Descript, Google Research, Kyutai, Meta FAIR):** Labs ship neural codecs like EnCodec, DAC, SoundStream, and Mimi as shared audio front-ends.
-- **Production (Cartesia, Deepgram):** Streaming voice APIs still mix classic mel features for ASR with neural codecs for synthesis.
-- **Academia vs. industry gap:** Labs push end-to-end neural tokens, while fast production ASR still favors cheap mel frames.
-- **Open limits:** Learned front-ends cost more compute and can overfit to training microphones.
+Three outside forces alter a voice before it ever reaches software:
+- **Reverberant room mixture:** Direct sound reaches the microphone first, followed by delayed copies bouncing off walls and ceilings. Those late copies overlap the next syllable and blur word edges.
+- **Microphone and channel coloration:** A cheap mic or compressed phone line boosts some tones, clips loud shouts, and drops quiet high-pitched sounds.
+- **Non-airborne speech sensing:** Neck vibration sensors, lip cameras, or throat pads can capture speech in heavy wind or noise, yet they measure body motion rather than full airborne sound.
 
-### Wearable, hearable, and multi-sensor voice capture (`production-standard` · `accelerating`)
-- **Bottleneck solved:** A single distant microphone fails in wind, traffic, and crowded rooms.
-- **Academia:** Papers pair microphones with bone conduction, throat sensors, and lip cameras to isolate talkers.
-- **Industrial labs (Meta Reality Labs):** Reality labs publish multi-mic egocentric datasets from glasses and earbuds.
-- **Production (Apple, Meta Reality Labs):** Smart glasses and earbuds ship on-chip arrays for voice isolation and hearing assistance.
-- **Academia vs. industry gap:** Academic arrays assume fixed room geometry, while wearables move constantly on a turning head.
-- **Open limits:** Tight battery and ear-canal fit limits constrain array size and compute.
+**What researchers tested at INTERSPEECH 2025:**
+- **[Language and Gender Gaps in Phone and Neural Audio Compressors](https://www.isca-archive.org/interspeech_2025/altwlkany25_interspeech.html):** Do phone networks and modern audio compressors degrade some voices more than others? Researchers ran 2,061,600 VoxForge clips across 17 languages and 75,600 TIMIT clips through phone, internet-call, and neural compressors, scoring quality across languages and genders. Quality shifted by language and gender group, though why those gaps appear in live networks remains open.
+- **[AISHELL-5: Recording Real Multi-Speaker Speech Inside Moving Cars](https://www.isca-archive.org/interspeech_2025/dai25c_interspeech.html):** Lab recordings fail inside cars filled with road rumble, engine hum, and four passengers talking at once. Researchers released an open Mandarin in-car dataset pairing close reference mics with far door mics under real driving conditions. Because it covers one language and specific car layouts, it does not settle which cleaner works best in every vehicle.
+- **[Voxplorer: Inspecting Voice Datasets Visually](https://www.isca-archive.org/interspeech_2025/deluca25_interspeech.html):** Hidden recording flaws—such as one bad microphone or loud room—often hide inside huge voice datasets. Researchers built an interactive visual dashboard to filter and plot voice measurements so teams can spot odd clusters. What a viewer sees still depends on which measurements and plot settings they choose.
+- **[Separating Dialect from Speaker Voice with Voice Conversion](https://www.isca-archive.org/interspeech_2025/fischbach25_interspeech.html):** When a dialect dataset has few speakers, software memorizes individual voices instead of the regional accent. Researchers converted 10-second clips into one shared target voice across 250 random speaker-separated splits before classifying dialects. Accuracy rose on those splits, yet higher scores do not guarantee that every subtle dialect cue survived conversion.
 
-### Physics-guided room and channel modeling (`academic-frontier` · `emerging`)
-- **Bottleneck solved:** Random room simulations miss real wall reflections, speaker directivity, and codec distortion.
-- **Academia:** INTERSPEECH and WASPAA papers blend room physics with neural models for acoustic matching.
-- **Industrial labs (Google Research, Microsoft Research):** Labs use simulated multi-room impulse responses to train noise and echo cleaners.
-- **Production (Krisp, NVIDIA):** Meeting SDKs rely on measured room profiles and adaptive echo cancelers over live calls.
-- **Academia vs. industry gap:** Simulated rooms look clean on paper, yet real conference rooms still break echo cancelers.
-- **Open limits:** Unseen rooms and cheap laptop microphones still cause mismatch.
+---
+
+## 3. Hands-On Verification Lab (`labs/lab01_sound_bodies_rooms.py`)
+
+**What we tested:** Two steady tones sit close together at 400 Hz and 480 Hz. We sliced the exact same signal with three different window lengths to test the **information** limit.
+
+**Measured takeaway:** A short 10-millisecond window blurs both tones into one single false peak at 500.0 Hz. A 25-millisecond window still merges them into one peak at 440.0 Hz. Only the 64-millisecond window separates both tones clearly (406.2 Hz and 484.4 Hz).
+
+| Window length (ms) | Audio samples | Tone spacing (Hz) | Peaks found (Hz) | Separated both tones? |
+|---:|---:|---:|---|---|
+| 10 | 80 | 100.0 | 500.0 | No |
+| 25 | 200 | 40.0 | 440.0 | No |
+| 64 | 512 | 15.6 | 406.2, 484.4 | Yes |
+
+**Why this matters:** Short windows catch fast consonant snaps but blur close pitch tones. Long windows separate close tones but smear fast consonants. Every speech system must pick a tradeoff.
+
+---
+
+## 4. Research Momentum (`data/arxiv-speech-velocity.json`)
+
+- **Topic slice:** Acoustics, rooms, and front-ends
+- **Preprint counts (measured by query):** 2024 = **160**, 2025 = **187** (+16.9%), 2026 = **221** (+18.2%)
+- **Boundary:** Preprint counts track research activity, not peer-reviewed acceptance or real-world product use.
+
+---
+
+## 5. Where Academia, Labs, and Products Pull Apart
+
+### Learned Sound Front-Ends and Neural Audio Codecs
+- **Problem:** Hand-tuned tone maps drop fine timing and pitch clues that newer models want.
+- **Academia:** Papers test learned filters against classic tone maps on pitch and background noise.
+- **Industrial labs (Descript, Google Research, Kyutai, Meta FAIR):** Labs release neural audio compressors such as EnCodec, DAC, SoundStream, and Mimi as shared audio inputs.
+- **Products (Cartesia, Deepgram):** Live voice services still use fast classic tone maps for speech-to-text, while saving neural compressors for voice generation.
+- **The gap:** Labs push end-to-end neural audio tokens, yet fast live transcription still prefers cheap, predictable tone frames.
+- **Open limits:** Learned front-ends need more compute and can fail on microphones they never saw in training.
+
+### Wearable and Multi-Sensor Voice Capture
+- **Problem:** One distant microphone breaks down in wind, traffic, and crowded rooms.
+- **Academia:** Researchers pair microphones with bone-conduction sensors, throat pads, and lip cameras to isolate one talker.
+- **Industrial labs (Meta Reality Labs):** Teams release multi-microphone datasets recorded from smart glasses and earbuds.
+- **Products (Apple, Meta Reality Labs):** Smart glasses and earbuds run on-chip microphone arrays for voice isolation and hearing support.
+- **The gap:** Academic studies often assume microphones sit still on a table, while wearable sensors turn constantly with a user's head.
+- **Open limits:** Tiny batteries and ear-canal fit cap how many sensors and how much compute can run on-device.
+
+### Physics-Guided Room and Channel Modeling
+- **Problem:** Simple random room simulations miss real wall bounce, talker head direction, and phone compression damage.
+- **Academia:** Papers combine room physics equations with neural networks to match real acoustic spaces.
+- **Industrial labs (Google Research, Microsoft Research):** Labs simulate thousands of rooms to train noise and echo cleaners.
+- **Products (Krisp, NVIDIA):** Meeting tools rely on measured room profiles and live adaptive echo cancelers during calls.
+- **The gap:** Simulated rooms look clean in papers, yet real glass-walled conference rooms still break echo cancelers.
+- **Open limits:** Unseen rooms and cheap laptop microphones still create mismatch.
+
+---
 
 ## 6. Verified Local Source Files Cited
 - `reports/blogs/01-sound-bodies-rooms-and-recording.md`
