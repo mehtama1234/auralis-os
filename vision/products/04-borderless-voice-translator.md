@@ -1,72 +1,78 @@
-# Product North Star 04: Auralis Bridge — Accent- & Code-Switch-Native Expressive Translator
+# Why Strict Data Filters Erase Regional Accents — And How Auralis Bridge Translates Mixed Languages Fairly
 
-> **Tagline:** *Speak naturally across mixed languages and regional accents — translated in real time in your own consented voice, without filtering away the people it was built to serve.*
-
----
-
-## 1. Executive Summary & Plain-Language Job
-
-- **Everyday Puzzle:** Why do multilingual speech translators break the moment a speaker switches languages mid-sentence ("Hinglish", "Spanglish") or uses a regional accent — and why does "cleaning" training data with high confidence thresholds silently erase regional accents?
-- **Core Product Bet:** Build a **Code-Switch-Native, Voice-Preserving Streaming Speech Translator** backed by **accent-fairness data curation**, **critical-entity locking**, and **consented expressive synthesis**.
-- **Target Markets:** Global enterprise meetings & customer operations, multilingual healthcare/legal interpretation support, cross-border creator dubbing, and diaspora family communication.
+> **Plain takeaway:** Auralis Bridge translates live speech across mid-sentence language switches and regional accents, locks critical names, and preserves your own voice only with active consent.
 
 ---
 
-## 2. Pinned Research Evidence & Fundamental Limits Removed
+## 1. The Everyday Problem and Plain-Language Solution
 
-| Dimension | Verified Local Anchor |
+- **The everyday puzzle:** Why do voice translators break when a speaker mixes two languages in one sentence (such as Hinglish or Spanglish) or speaks with a regional accent — and why does strict automatic data filtering quietly throw regional voices out of training?
+- **What changes:** Auralis Bridge pairs four concrete safeguards inside a live speech translator:
+  1. **Token-level language tracking** (allowing languages to switch mid-sentence instead of locking an entire call to one language).
+  2. **Accent-balanced data curation** (keeping regional-accent quotas intact instead of letting one global confidence cutoff drop rural or regional speakers).
+  3. **Critical-name locking** (holding proper nouns, numbers, dates, and medical terms steady across languages).
+  4. **Consent-gated voice output** (matching the speaker's rhythm and voice only when an active consent grant exists in `Auralis Shield`).
+- **Where this fits:** Global enterprise meetings, multilingual support lines, medical and legal interpretation aid, creator dubbing, and bilingual family calls.
+
+---
+
+## 2. Grounded Research Evidence and Limits Addressed
+
+| Dimension | Grounded Local Anchor |
 | :--- | :--- |
 | **Themes Covered** | Theme 3 (`03-sound-to-words`), Theme 5 (`05-creating-controllable-speech`), Theme 7 (`07-multilingual-accents-data`) |
-| **SOTA Trends (`data/speech-trends.json`)** | `multilingual-asr-foundation-models`, `accent-code-switching-adaptation`, `synthetic-data-low-resource`, `expressive-speech-translation`, `zero-shot-flow-matching-tts` |
-| **Reference Architectures (`data/speech-architectures.json`)** | `hybrid-audio-adapter` (expressive direct/semi-direct translation) + `cascaded-voice-agent` (strict entity-verified mode for medical/legal) |
-| **Fundamental Limits Removed** | `sample_support` (accent erasure & sparse-language coverage) + `information` (critical-entity mistranslation & prosody loss) |
-| **Verified Zero-GPU Lab Proofs** | • **Lab 07:** Raising pseudo-label confidence filter from `0.50` to `0.90` lifts label accuracy to `98.7%` but slashes regional-accent share from `28.7%` down to `2.6%`.<br>• **Lab 03:** Identical `10.0%` WER hides a jump from `0.0%` to `100.0%` critical-entity error. |
-| **Deep Surveys & MML Briefs** | `research/deep-surveys/07-multilingual-accents-data.md`, `research/deep-surveys/03-sound-to-words.md`, `mml/07-multilingual-accents-data.json` |
+| **Tracked Trends (`data/speech-trends.json`)** | `multilingual-asr-foundation-models`, `accent-code-switching-adaptation`, `synthetic-data-low-resource`, `expressive-speech-translation`, `zero-shot-flow-matching-tts` |
+| **Reference Architectures (`data/speech-architectures.json`)** | `hybrid-audio-adapter` (expressive direct translation) and `cascaded-voice-agent` (strict entity-checked mode for medical and legal use) |
+| **Fundamental Limits Addressed** | `sample_support` (regional-accent erasure and thin language data) and `information` (mistranslated names and lost speaking tone) |
+| **Local Lab Measurements** | • **Lab 07:** Raising a self-training confidence cutoff from `0.50` to `0.90` lifts label accuracy to `98.7%` while slashing regional-accent share from `28.7%` down to `2.6%`.<br>• **Lab 03:** Identical `10.0%` word error hides a jump from `0.0%` to `100.0%` error on critical names and doses. |
+| **Deep Surveys and MML Briefs** | `research/deep-surveys/07-multilingual-accents-data.md`, `research/deep-surveys/03-sound-to-words.md`, `mml/07-multilingual-accents-data.json` |
 
 ---
 
-## 3. System & Translation Architecture
+## 3. How Accent-Safe Live Translation Works
 
-### 3.1 Accent-Safe, Code-Switch-Aware Streaming Pipeline
-1. **Language-Agnostic Acoustic Encoder + Frame-Level LID:**
-   - Avoids hard single-language locks per utterance; tracks intra-sentential code-switching spans (`[en]`, `[es]`, `[hi]`, etc.) at token resolution.
-2. **Stratified Confidence & Accent-Fairness Training Gate:**
-   - Replaces global confidence thresholds (which Lab 07 proves erase regional accents `28.7% → 2.6%`) with **accent-stratified sampling quotas** + targeted synthetic data augmentation for low-resource pairs.
-3. **Entity-Locked Semantic Translation:**
-   - Detects proper nouns, numbers, dates, and technical/medical terms and locks them across the translation boundary with visual verification badges.
-4. **Consent-Gated Voice-Preserving Expressive Synthesis:**
-   - Transfers the speaker's rhythm, emphasis, and timbre (only when a valid `ConsentGrant` exists in `Auralis Shield`, otherwise defaults to a clear neutral studio voice) and attaches an imperceptible watermark.
+### 3.1 Four-Stage Streaming Pipeline
+1. **Shared sound encoder with word-by-word language tags:**
+   - Never forces an entire sentence into a single language. Tracks mid-sentence language switches (`[en]`, `[es]`, `[hi]`, and others) as words arrive.
+2. **Accent-balanced training gate:**
+   - Replaces one global confidence cutoff (which Lab 07 shows drops regional-accent share from `28.7%` to `2.6%`) with **per-accent quotas** and targeted training clips for thin language pairs.
+3. **Entity-locked translation:**
+   - Detects people's names, numbers, dates, and medical or legal terms and locks them across the language boundary with visible check badges.
+4. **Consent-gated voice output:**
+   - Carries over the speaker's pace, emphasis, and voice timbre only when a valid `ConsentGrant` exists in `Auralis Shield`. Otherwise it uses a clear neutral voice. Every output carries an imperceptible audio watermark.
 
-### 3.2 API Contract Highlights
+### 3.2 API Contract
 - `POST /api/v1/sessions` with `{ "product_id": "bridge", "source_languages": ["en", "hi"], "target_language": "es", "preserve_voice": true, "consent_token": "...", "entity_lock": true }`
-- WebSocket emits `translation_delta`: `{ "source_tokens": [{"text": "...", "lang": "en"}], "target_text": "...", "locked_entities": [...], "voice_preserved": true, "watermark_id": "wm_..." }`.
-- `POST /api/v1/bridge/curation-audit` — Simulates/audits dataset filtering thresholds against regional-accent retention floors (wrapping Lab 07).
+- WebSocket streams `translation_delta`: `{ "source_tokens": [{"text": "...", "lang": "en"}], "target_text": "...", "locked_entities": [...], "voice_preserved": true, "watermark_id": "wm_..." }`.
+- `POST /api/v1/bridge/curation-audit` — Tests dataset confidence cutoffs against regional-accent retention floors (wrapping Lab 07).
 
 ---
 
-## 4. Frontend Studio Experience (`/bridge`)
+## 4. Interactive Studio View (`/bridge`)
 
-- **Split-Stream Code-Switch Transcript:** Live source audio transcript with color-coded inline language pills (`EN` / `HI` / `ES`) paired with real-time translated output and locked critical-entity highlights.
-- **Voice Identity & Consent Toggle:** Switch between *Speaker's Own Voice (Consent Verified)* and *Neutral Interpreter Voice* with instant watermark badge.
-- **Interactive Accent-Retention Fairness Explorer (Wired to Lab 07):**
-  - Drag a **Pseudo-Label Confidence Threshold Slider (`0.50 → 0.90`)** to see label accuracy vs regional-accent retention collapse in real time — and toggle **Stratified Quota Mode** to restore regional representation.
-- **Traceability Drawer:** Direct links to `mml/07-multilingual-accents-data.md`, `research/deep-surveys/07-multilingual-accents-data.md`, and `labs/lab07`.
+- **Split-stream mixed-language transcript:** Live source words tagged with inline language badges (`EN` / `HI` / `ES`) beside the live translation and locked critical names.
+- **Voice and consent switch:** Toggle between *Speaker's Own Voice (Consent Verified)* and *Neutral Interpreter Voice* with an instant watermark indicator.
+- **Interactive accent-retention explorer (wired to Lab 07):**
+  - Drag the **Confidence Cutoff Slider (`0.50 -> 0.90`)** to watch label accuracy rise while regional-accent share collapses.
+  - Enable **Stratified Quota Mode** to restore regional voice share.
+- **Source links:** Direct links to `mml/07-multilingual-accents-data.md`, `research/deep-surveys/07-multilingual-accents-data.md`, and `labs/lab07`.
 
 ---
 
-## 5. North-Star KPIs & Disproof Conditions `[DESIGN TARGETS]`
+## 5. Target Metrics and Disproof Condition `[DESIGN TARGETS]`
 
-| Metric | Target | Why It Beats Aggregate BLEU/WER |
+| Metric | Target | Why Aggregate Translation Scores Miss This |
 | :--- | :---: | :--- |
-| Code-Switch Boundary Error Rate | `< 5.0%` | Measures real multilingual speech rather than monolingual test sets |
-| Regional-Accent Representation Retention in Curation | `>= 25%` floor (never collapsed to `2.6%` as in Lab 07) | Prevents silent model degradation for non-standard accents |
-| Critical-Entity Translation Fidelity | `>= 99.0%` | Protects names, numbers, and domain terms (Lab 03) |
-| Streaming Translation Lag (Speech-to-Translated-Voice) | `< 900 ms` (clause-streaming) | Usable for live two-way conversation |
+| Mid-Sentence Language-Switch Error | `< 5.0%` | Tests real bilingual speech rather than single-language clips |
+| Regional-Accent Share Kept in Curation | `>= 25%` floor (never collapsed to `2.6%` as in Lab 07) | Stops quiet erasure of non-standard accents |
+| Critical-Entity Translation Fidelity | `>= 99.0%` | Protects names, numbers, and medical terms (Lab 03) |
+| Live Translation Delay (Speech-to-Translated-Voice) | `< 900 ms` (clause streaming) | Keeps two-way conversation usable |
 
-- **Disproof / Kill Condition:** If direct speech-to-speech translation drops critical-entity fidelity below `98%` on code-switched medical/financial utterances compared to `hybrid-audio-adapter` with explicit entity locking, automatically route high-stakes sessions through the entity-locked hybrid path.
+- **Disproof condition:** If direct speech-to-speech translation drops critical-entity accuracy below `98%` on mixed-language medical or financial speech compared to `hybrid-audio-adapter` with entity locking, route high-stakes calls through the entity-locked hybrid path automatically.
 
 ---
 
-## 6. Phased Build Plan (For Codex)
-- **MVP (Wave 4):** `bridge` session mode in `api-bff` + code-switch/entity-lock streaming mock + interactive curation-fairness audit endpoint (wrapping Lab 07) + `/bridge` UI.
-- **V2 (Production Models):** Connect multilingual foundation ASR + streaming expressive S2ST / flow-matching TTS behind `CodecOrchestrator`.
+## 6. Build Stages
+
+- **Stage 1 (Working Studio):** FastAPI `bridge` session mode, mixed-language and entity-lock stream simulator, interactive accent-curation audit endpoint (wrapping Lab 07), and `/bridge` studio page.
+- **Stage 2 (Live Multilingual Models):** Connect multilingual speech recognition and streaming expressive translation models behind `CodecOrchestrator`.

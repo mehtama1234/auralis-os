@@ -1,75 +1,80 @@
-# Product North Star 02: Auralis Hear — Spatial "Cocktail-Party" Hearable & Edge Acoustic Cockpit
+# Why Hearing Aids Turn Loud Cafes Into Mud — And How Auralis Hear Isolates One Voice Under 10 Milliseconds
 
-> **Tagline:** *Lock onto the one person you want to hear in a roaring restaurant, restore missing sound fragments, and run the entire acoustic loop inside a `< 10 ms` on-device envelope.*
-
----
-
-## 1. Executive Summary & Plain-Language Job
-
-- **Everyday Puzzle:** Why can a human listener follow one friend's voice across a noisy café while microphones and hearing aids turn the whole room into muddy mush — or introduce an unbearable echo when they try to clean it?
-- **Core Product Bet:** Combine **physics-aware STFT windowing**, **multi-sensor spatial beamforming**, **3-second personalized target-speaker extraction (TSE)**, and **generative gap restoration** into an ultra-low-latency edge/wearable DSP SDK + visual Acoustic Cockpit.
-- **Target Markets:** Next-generation earbuds & OTC hearing aids, AR/smart glasses, in-cabin automotive voice isolation, and mission-critical field/industrial headsets.
+> **Plain takeaway:** Auralis Hear locks onto one chosen speaker in a noisy room, trims competing voices, and keeps ear-level delay under 10 milliseconds so your own voice never echoes.
 
 ---
 
-## 2. Pinned Research Evidence & Fundamental Limits Removed
+## 1. The Everyday Problem and Plain-Language Solution
 
-| Dimension | Verified Local Anchor |
+- **The everyday puzzle:** Why can a listener follow one friend across a loud restaurant while earbuds and hearing aids turn the room into a muddy blur — or add a hollow echo when they try to clean it?
+- **What changes:** Auralis Hear pairs four concrete audio steps inside an on-device signal kit and live acoustic view:
+  1. **Window-length matching** (using short slices for fast sound changes and longer slices to separate close pitches).
+  2. **Directional microphone steering** (using tiny arrival-time gaps across multiple microphones to favor one direction).
+  3. **Three-second target-speaker lock** (using a short voice sample so the cleaner keeps one chosen talker when others overlap).
+  4. **Cautious gap restoration** (filling short dropped network packets only when extra delay is safe).
+- **Where this fits:** Wireless earbuds, over-the-counter hearing aids, smart glasses, car-cabin voice isolation, and noisy factory or field headsets.
+
+---
+
+## 2. Grounded Research Evidence and Limits Addressed
+
+| Dimension | Grounded Local Anchor |
 | :--- | :--- |
 | **Themes Covered** | Theme 1 (`01-sound-bodies-rooms`), Theme 2 (`02-listening-through-noise`) |
-| **SOTA Trends (`data/speech-trends.json`)** | `neural-acoustic-frontends`, `wearable-egocentric-capture`, `differentiable-room-acoustics`, `personalized-target-speaker-extraction`, `generative-speech-restoration`, `spatial-hearable-beamforming` |
-| **Reference Architectures (`data/speech-architectures.json`)** | `wearable-hearing-pipeline` (earbuds, hearing aids, smart glasses) + `on-device-edge-assistant` (offline privacy) |
-| **Fundamental Limits Removed** | `information` (frequency blurring & overlapping-speaker masking) + `boundary_constraint` (strict `< 10 ms` acoustic comb-filtering & milliwatt power budget) |
-| **Verified Zero-GPU Lab Proofs** | • **Lab 01:** A `10 ms` analysis window merges two nearby tones into one peak; `25 ms` and `64 ms` windows resolve both.<br>• **Lab 02:** Spectral gating improves SNR by `+4.43 dB` at `0 dB` input and `+3.88 dB` at `10 dB` input. |
-| **Deep Surveys & MML Briefs** | `research/deep-surveys/01-sound-bodies-rooms.md`, `research/deep-surveys/02-listening-through-noise.md`, `mml/01..02.json` |
+| **Tracked Trends (`data/speech-trends.json`)** | `neural-acoustic-frontends`, `wearable-egocentric-capture`, `differentiable-room-acoustics`, `personalized-target-speaker-extraction`, `generative-speech-restoration`, `spatial-hearable-beamforming` |
+| **Reference Architectures (`data/speech-architectures.json`)** | `wearable-hearing-pipeline` (earbuds, hearing aids, smart glasses) and `on-device-edge-assistant` (offline local processing) |
+| **Fundamental Limits Addressed** | `information` (blurred close tones and overlapping voices) and `boundary_constraint` (strict `< 10 ms` ear-echo limit and milliwatt battery cap) |
+| **Local Lab Measurements** | • **Lab 01:** A `10 ms` sound slice merges two nearby tones (`400 Hz` and `480 Hz`) into one peak; `25 ms` and `64 ms` slices separate both.<br>• **Lab 02:** Spectral gating (trimming quiet noise bands) improves signal-to-noise ratio by `+4.43 dB` at `0 dB` input and `+3.88 dB` at `10 dB` input. |
+| **Deep Surveys and MML Briefs** | `research/deep-surveys/01-sound-bodies-rooms.md`, `research/deep-surveys/02-listening-through-noise.md`, `mml/01..02.json` |
 
 ---
 
-## 3. System & Edge DSP Architecture
+## 3. How the Dual-Loop Acoustic System Works
 
-### 3.1 Dual-Loop Acoustic Architecture
-Because human ears detect comb-filtering artifacts if hearing-aid/earbud pass-through latency exceeds `~10 ms` `[DESIGN TARGET]`, Auralis Hear splits processing into two tightly synchronized loops:
+### 3.1 Fast Path and Slow Context Path
+Human ears hear a hollow echo (comb filtering) when processed earbud audio arrives more than `~10 ms` behind direct room sound `[DESIGN TARGET]`. Auralis Hear splits the work into two loops:
 
-1. **Fast Path (`< 10 ms` On-Device Rust/WASM/DSP Loop):**
-   - Multi-mic array + optional bone-conduction/IMU head-tracking ingress.
-   - Low-latency sub-band spatial beamformer steering a null toward background interferers.
-   - Lightweight neural mask / spectral gate conditioned on the target speaker's embedding.
-2. **Slow Context Path (`25–64 ms` Windowed Background Loop):**
-   - Higher frequency-resolution STFT (`25–64 ms`, grounded in Lab 01) for accurate pitch/harmonic separation and differentiable room impulse response (RIR) estimation.
-   - Updates target-speaker lock embedding and noise-floor profile asynchronously so the fast path never stalls.
-   - Optional **Generative Speech Restoration** module for packet-loss concealment or heavily clipped VoIP/Bluetooth frames (used on non-pass-through streams where `30–50 ms` latency is acceptable).
+1. **Fast path (`< 10 ms` on-device loop):**
+   - Reads the microphone array plus optional bone-conduction or head-movement sensors.
+   - Steers a directional beam toward the chosen talker and dims competing directions.
+   - Applies a lightweight voice mask guided by the target speaker's stored voice profile.
+2. **Slow context path (`25–64 ms` background loop):**
+   - Runs a longer frequency slice (`25–64 ms`, matching Lab 01) to separate close pitch tones and estimate room echo decay (`RT60`, the time sound takes to fade in a room).
+   - Updates the target-speaker voice lock and background noise map without slowing down the fast path.
+   - Runs optional **generative speech restoration** only on non-pass-through calls (such as internet voice calls or Bluetooth drops) where `30–50 ms` of delay is acceptable.
 
-### 3.2 API & SDK Contract Highlights
-- `POST /api/v1/hear/enroll` — Enrolls a 3-second target-speaker reference clip (returns revocable `speaker_embed_id`).
-- `POST /api/v1/hear/process-frame` (or local WASM `AcousticCockpit.process(pcm, config)`) — Configures `{ "window_ms": 10 | 25 | 64, "beam_azimuth_deg": 0, "tse_lock_id": "...", "spectral_gate_strength": 0.8, "restoration_enabled": true }`.
-- Emits real-time `acoustic_metrics`: `{ "input_snr_db", "output_snr_db", "snr_gain_db", "loop_latency_ms", "resolved_peaks", "estimated_rt60_s" }`.
-
----
-
-## 4. Frontend Studio Experience (`/hear`)
-
-- **Dual Before / After Live Spectrogram Canvas:** Synchronized real-time spectrogram comparing raw noisy mixture vs extracted target speaker.
-- **Interactive Physics Controls (Directly Linked to Labs 01 & 02):**
-  - **STFT Window Switcher (`10 ms` / `25 ms` / `64 ms`):** Visually demonstrates the time-frequency uncertainty tradeoff (Lab 01).
-  - **360° Spatial Beam Radar:** Drag to steer the acoustic beam angle toward a speaker in a simulated 3-person café scene and lock onto a target voice.
-  - **Noise & Reverb Stress Slider (`0 dB` / `10 dB` / `20 dB` SNR + Room `RT60`):** Shows live SNR gain meter and edge latency/power budget gauge (`< 10 ms` green zone).
-- **Traceability Drawer:** Direct links to `mml/01-sound-bodies-rooms.md`, `mml/02-listening-through-noise.md`, and `labs/lab01` + `labs/lab02`.
+### 3.2 API and SDK Contract
+- `POST /api/v1/hear/enroll` — Enrolls a 3-second target-speaker clip and returns a revocable `speaker_embed_id`.
+- `POST /api/v1/hear/process-frame` (or local `AcousticCockpit.process(pcm, config)`) — Sets `{ "window_ms": 10 | 25 | 64, "beam_azimuth_deg": 0, "tse_lock_id": "...", "spectral_gate_strength": 0.8, "restoration_enabled": true }`.
+- Returns live `acoustic_metrics`: `{ "input_snr_db", "output_snr_db", "snr_gain_db", "loop_latency_ms", "resolved_peaks", "estimated_rt60_s" }`.
 
 ---
 
-## 5. North-Star KPIs & Disproof Conditions `[DESIGN TARGETS]`
+## 4. Interactive Studio View (`/hear`)
 
-| Metric | Target | Why It Beats Clean-Studio Benchmarks |
+- **Before-and-after sound map:** Side-by-side live frequency charts comparing the raw noisy mix against the isolated target voice.
+- **Interactive lab switches:**
+  - **Window length switcher (`10 ms` / `25 ms` / `64 ms`):** Shows close pitch tones merging or separating (Lab 01).
+  - **360-degree beam dial:** Steer the listening angle toward one person in a simulated three-person cafe scene and lock onto that voice.
+  - **Noise and room-echo sliders (`0 dB` / `10 dB` / `20 dB` noise levels plus room decay):** Shows live clarity gain and the `< 10 ms` delay gauge.
+- **Source links:** Direct links to `mml/01-sound-bodies-rooms.md`, `mml/02-listening-through-noise.md`, and `labs/lab01` + `labs/lab02`.
+
+---
+
+## 5. Target Metrics and Disproof Condition `[DESIGN TARGETS]`
+
+| Metric | Target | Why Clean-Studio Scores Miss This |
 | :--- | :---: | :--- |
-| Edge Pass-Through Latency | `< 10 ms` (wearable mode) | Above `10 ms`, direct + processed sound causes comb-filtering echo |
-| Target-Speaker SNR Gain at `0 dB` Mixture | `>= +8.0 dB` (neural TSE) / `>= +4.4 dB` (deterministic baseline) | Directly validates Lab 02 under severe overlap |
-| Off-Target Leakage Rejection | `>= 15 dB` | Ensures competing voices stay suppressed |
-| On-Device Compute Footprint | `< 15%` single mobile/edge core | Enforces `boundary_constraint` realism |
+| Earbud Pass-Through Delay | `< 10 ms` (wearable mode) | Above `10 ms`, direct room sound and delayed audio clash |
+| Target-Speaker Clarity Gain at `0 dB` Mix | `>= +8.0 dB` (neural lock) / `>= +4.4 dB` (baseline gate) | Matches severe voice overlap (Lab 02) |
+| Competing-Voice Rejection | `>= 15 dB` | Keeps nearby talkers from bleeding back in |
+| On-Device Compute Share | `< 15%` of one mobile/edge core | Respects real battery and heat limits (`boundary_constraint`) |
 
-- **Disproof / Kill Condition:** If a generative restoration model hallucinates plausible-sounding but factually wrong syllables under `< 0 dB` SNR (hurting human intelligibility or downstream CEER despite higher MOS), disable generative fill by default and restrict it to short packet-loss gaps (`< 60 ms`).
+- **Disproof condition:** If a generative restoration model invents plausible-sounding wrong syllables under `< 0 dB` noise (hurting word or number accuracy even when the audio sounds crisp), turn generative fill off by default and limit it to short dropped-packet gaps under `60 ms`.
 
 ---
 
-## 6. Phased Build Plan (For Codex)
-- **MVP (Wave 3):** Pure-Python + browser AudioWorklet deterministic STFT/spectral-gating/beam-simulation engine (wrapping Lab 01 & Lab 02 math) + `/hear` dual-spectrogram & 360° spatial radar UI.
-- **V2 (Edge SDK):** Compile fast-path DSP + quantized ONNX TSE model into `apps/edge-demo` (WASM/WebGPU) for zero-server offline operation.
+## 6. Build Stages
+
+- **Stage 1 (Working Studio):** Pure-Python and browser `AudioWorklet` frequency-slice, spectral-gating, and beam-simulation engine (wrapping Lab 01 and Lab 02 math) plus the `/hear` live sound-map UI.
+- **Stage 2 (On-Device SDK):** Compile the fast-path signal engine and compact neural speaker-lock model into `apps/edge-demo` (WebAssembly / WebGPU) for offline use.

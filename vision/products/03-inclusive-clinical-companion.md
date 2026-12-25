@@ -1,73 +1,77 @@
-# Product North Star 03: Auralis Care — Inclusive & Clinical Longitudinal Voice Companion
+# Why a 6.5% Average Error Hides 1-in-4 Failures for Atypical Voices — And How Auralis Care Adapts Safely
 
-> **Tagline:** *Speech AI that treats every speaker as a changing person — closing the `6.7x` atypical-speech error gap and tracking longitudinal vocal health with calibrated uncertainty.*
-
----
-
-## 1. Executive Summary & Plain-Language Job
-
-- **Everyday Puzzle:** Why do mainstream voice systems boast "93.5% accuracy" on average while failing nearly 1 in 4 words for people with dysarthria, Parkinson's, stroke recovery, or aging voices — and why do one-off voice health apps give noisy false alarms?
-- **Core Product Bet:** Build a privacy-first **Speaker-Adaptive Inclusive Speech & Longitudinal Biomarker Companion** that replaces pooled-average optimization with **per-speaker personalization adapters**, **long-context diarization**, and **baseline-relative longitudinal health tracking**.
-- **Target Markets:** Assistive communication (AAC) & accessibility platforms, remote clinical/telehealth monitoring (neurology, pulmonology, speech-language pathology), and elder-care voice interfaces.
+> **Plain takeaway:** Auralis Care adapts to each person's voice with a few consented minutes of speech, reports errors by speaker group, and tracks vocal health against each user's own baseline.
 
 ---
 
-## 2. Pinned Research Evidence & Fundamental Limits Removed
+## 1. The Everyday Problem and Plain-Language Solution
 
-| Dimension | Verified Local Anchor |
+- **The everyday puzzle:** Mainstream voice tools report 93.5% average accuracy, yet they miss nearly one in four words for people with dysarthria (slurred or effortful speech), Parkinson's, stroke recovery, or aging voices. One-shot voice health apps also trigger frequent false alarms.
+- **What changes:** Auralis Care replaces pooled averages with three privacy-first building blocks:
+  1. **Per-speaker voice adaptation:** Tunes a small encrypted adapter on three to five minutes of consented speech.
+  2. **Multi-speaker separation:** Keeps patient, caregiver, and clinician voices cleanly split across long visits.
+  3. **Personal baseline tracking:** Measures change against each person's own earlier recordings, not a crowd average.
+- **Where this fits:** Assistive communication tools, remote telehealth monitoring (neurology, pulmonology, speech therapy), and elder-care voice interfaces.
+
+---
+
+## 2. Grounded Research Evidence and Limits Addressed
+
+| Dimension | Grounded Local Anchor |
 | :--- | :--- |
 | **Themes Covered** | Theme 6 (`06-speakers-and-clinical-health`), Theme 7 (`07-multilingual-accents-data`), Theme 8 (`08-evidence-safety-deployment`) |
-| **SOTA Trends (`data/speech-trends.json`)** | `clinical-longitudinal-voice-biomarkers`, `assistive-atypical-speech`, `long-context-speaker-diarization`, `conversational-benchmarks-beyond-wer` |
-| **Reference Architectures (`data/speech-architectures.json`)** | `hybrid-audio-adapter` (personalized adapter layer) + `on-device-edge-assistant` (strict local clinical privacy) |
-| **Fundamental Limits Removed** | `sample_support` (under-represented atypical & changing speakers masked by pooled averages) + `incentive_or_proxy_gap` (single-snapshot diagnosis vs within-person longitudinal change) |
-| **Verified Zero-GPU Lab Proofs** | • **Lab 06:** A `6.5%` pooled average error masks a `23.3%` error rate on atypical speech (`6.7x` worse than standard speech). |
-| **Deep Surveys & MML Briefs** | `research/deep-surveys/06-speakers-and-clinical-health.md`, `mml/06-speakers-and-clinical-health.md` / `.json` |
+| **Tracked Trends (`data/speech-trends.json`)** | `clinical-longitudinal-voice-biomarkers`, `assistive-atypical-speech`, `long-context-speaker-diarization`, `conversational-benchmarks-beyond-wer` |
+| **Reference Architectures (`data/speech-architectures.json`)** | `hybrid-audio-adapter` (per-speaker adapter layer) and `on-device-edge-assistant` (strict local clinical privacy) |
+| **Fundamental Limits Addressed** | `sample_support` (small speaker groups hidden inside pooled averages) and `incentive_or_proxy_gap` (one-shot snapshot scores versus within-person change over time) |
+| **Local Lab Measurements** | • **Lab 06:** A `6.5%` pooled average error masks a `23.3%` error rate on atypical speech (`6.7x` worse than standard adult speech). |
+| **Deep Surveys and MML Briefs** | `research/deep-surveys/06-speakers-and-clinical-health.md`, `mml/06-speakers-and-clinical-health.md` / `.json` |
 
 ---
 
-## 3. System & Personalization Architecture
+## 3. How Speaker Adaptation and Baseline Tracking Work
 
-### 3.1 Privacy-First Speaker Adaptation & Longitudinal Engine
-1. **Local-First Enrollment & Adapter Fine-Tuning:**
-   - Captures `3–5 minutes` of consented user speech across natural phrases.
-   - Fits a lightweight per-speaker LoRA / feature-adapter (`< 10 MB` encrypted blob) stored in `SpeakerProfileStore` (or strictly on-device in offline mode).
-2. **Long-Context Speaker Diarization:**
-   - Separates patient, caregiver, and clinician voices across multi-hour or multi-session recordings so biomarker trajectories are never contaminated by another speaker.
-3. **Within-Person Longitudinal Biomarker Engine:**
-   - Never diagnoses from a single recording against a population average.
-   - Computes **within-person drift** (jitter, shimmer, speech rate, pause ratio, harmonic-to-noise ratio, articulation stability) relative to the user's own rolling baseline, paired with explicit confidence intervals and confound flags (e.g., mic change, room noise from Layer A).
-4. **Mandatory Subgroup Parity Gate (via Auralis Shield):**
-   - No model update ships if worst-group atypical-speech error regresses, even if overall pooled WER improves.
+### 3.1 Four-Part Privacy-First Engine
+1. **Local-first enrollment and small adapter:**
+   - Records `3–5 minutes` of consented speech across natural everyday phrases.
+   - Fits a compact per-speaker adapter (`< 10 MB` encrypted file) stored in `SpeakerProfileStore`, or kept strictly on the user's device in offline mode.
+2. **Long-context speaker separation (diarization):**
+   - Separates patient, caregiver, and clinician turns across multi-hour visits so one person's voice never contaminates another person's health log.
+3. **Within-person vocal health tracking:**
+   - Never flags a health change from one recording compared to a crowd average.
+   - Tracks **within-person drift** (pitch steadiness, volume steadiness, speaking speed, pause ratio, and voice clarity) against the user's own rolling baseline. Every chart attaches recording-quality flags (room noise and microphone changes) so a new phone mic is not misread as health decline.
+4. **Mandatory group-fairness gate (via Auralis Shield):**
+   - No model update ships if worst-group atypical-speech error gets worse, even when the overall average improves.
 
-### 3.2 API & Data Model Highlights
-- `POST /api/v1/care/profiles` — Creates an encrypted speaker profile bound to a `ConsentGrant` (`scope: "atypical_adaptation" | "longitudinal_biomarker"`).
-- `POST /api/v1/care/profiles/{id}/checkins` — Logs acoustic biomarker features + recording-quality metadata (SNR, mic channel) and returns within-person z-score drift & clinician-ready summary.
-- `GET /api/v1/care/parity-report` — Returns disaggregated error rates by speaker group (`standard`, `elderly`, `dysarthric`, `post_stroke`, `pediatric`) with worst-group ratio calculation.
-
----
-
-## 4. Frontend Studio Experience (`/care`)
-
-- **Disaggregated Parity Dashboard:** Visually exposes the "Pooled Average Illusion" (Lab 06: `6.5%` pooled vs `23.3%` atypical) alongside live before/after adapter recovery metrics.
-- **Longitudinal Voice Trajectory Chart:** Multi-week trend lines for acoustic stability, speaking rate, and pause duration with shaded personal baseline bands and automatic recording-environment quality badges.
-- **Accessibility-First Interaction Mode:** High-contrast typography, generous pause-tolerance slider (overrides standard endpointing timeout for speakers with slower articulation), and one-tap caregiver/clinician export.
-- **Traceability Drawer:** Direct links to `mml/06-speakers-and-clinical-health.md`, `research/deep-surveys/06-speakers-and-clinical-health.md`, and `labs/lab06`.
+### 3.2 API and Data Contract
+- `POST /api/v1/care/profiles` — Creates an encrypted speaker profile tied to a `ConsentGrant` (`scope: "atypical_adaptation" | "longitudinal_biomarker"`).
+- `POST /api/v1/care/profiles/{id}/checkins` — Logs vocal measurements plus recording-quality metadata (noise level, microphone channel) and returns within-person drift with a clinician summary.
+- `GET /api/v1/care/parity-report` — Returns error rates split by group (`standard`, `elderly`, `dysarthric`, `post_stroke`, `pediatric`) with the worst-group error ratio.
 
 ---
 
-## 5. North-Star KPIs & Disproof Conditions `[DESIGN TARGETS]`
+## 4. Interactive Studio View (`/care`)
 
-| Metric | Target | Why It Beats Pooled WER |
+- **Group-by-group error panel:** Exposes how a `6.5%` pooled average hides `23.3%` atypical error (Lab 06), side by side with before-and-after adapter recovery.
+- **Multi-week voice trend chart:** Tracks speaking speed, pause length, and voice steadiness against a shaded personal baseline band with automatic room-quality badges.
+- **Accessible interaction controls:** High-contrast layout, a generous pause-tolerance slider for speakers with slower pacing, and one-tap caregiver or clinician export.
+- **Source links:** Direct links to `mml/06-speakers-and-clinical-health.md`, `research/deep-surveys/06-speakers-and-clinical-health.md`, and `labs/lab06`.
+
+---
+
+## 5. Target Metrics and Disproof Condition `[DESIGN TARGETS]`
+
+| Metric | Target | Why Pooled Word Error Misses This |
 | :--- | :---: | :--- |
-| Worst-Group / Standard Error Ratio | `<= 1.8x` (down from `6.7x` baseline in Lab 06) | Forces real inclusion instead of majority-group optimization |
-| Personalization Adaptation Data Needed | `<= 5 minutes` of consented speech | Practical for fatigued or clinical users |
-| Biomarker False-Alarm Rate Across Mic/Room Shifts | `< 5%` | Ensures channel changes aren't misread as health decline |
-| Diarization Speaker-Attribution Purity (Clinician vs Patient) | `>= 97%` | Prevents cross-speaker contamination in longitudinal logs |
+| Worst-Group to Standard Error Ratio | `<= 1.8x` (down from `6.7x` baseline in Lab 06) | Forces real access for minority speaker groups |
+| Adaptation Audio Needed | `<= 5 minutes` of consented speech | Keeps enrollment practical for fatigued speakers |
+| False-Alarm Rate Across Mic or Room Shifts | `< 5%` | Stops hardware changes from looking like health decline |
+| Speaker Separation Purity (Clinician vs. Patient) | `>= 97%` | Prevents mixed-speaker errors in health logs |
 
-- **Disproof / Kill Condition:** If acoustic biomarker drift correlates more strongly with microphone/room changes than with validated clinical assessments (even after Layer A channel normalization), restrict biomarker outputs to **recording-quality-gated research telemetry** rather than clinical alerts.
+- **Disproof condition:** If vocal-measurement drift correlates more strongly with microphone or room changes than with validated clinical assessments (even after channel checks), restrict outputs to **recording-quality-gated research telemetry** rather than clinical alerts.
 
 ---
 
-## 6. Phased Build Plan (For Codex)
-- **MVP (Wave 4):** `care` FastAPI endpoints + encrypted profile/consent schema + disaggregated parity simulator (wrapping Lab 06) + longitudinal biomarker trend generator + `/care` inclusive workbench UI.
-- **V2 (Clinical & On-Device):** Add on-device LoRA adapter training pipeline and FHIR-compatible clinician summary export.
+## 6. Build Stages
+
+- **Stage 1 (Working Studio):** FastAPI `care` endpoints, encrypted profile and consent schema, group-parity simulator (wrapping Lab 06), multi-week trend generator, and `/care` studio page.
+- **Stage 2 (On-Device and Clinical Export):** Add on-device adapter fine-tuning and standard clinical summary export (FHIR format).
