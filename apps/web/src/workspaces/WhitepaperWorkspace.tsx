@@ -28,7 +28,8 @@ const PILLAR_SHORT_LABELS: Record<number, string> = {
   5: '05 · Controllable Speech',
   6: '06 · Clinical & Speakers',
   7: '07 · Accents & Data',
-  8: '08 · Evidence & Safety',
+  8: '08 · Phone Safety',
+  9: '09 · Next Five Years',
 };
 
 function formatLabRows(rows: Array<Record<string, unknown>> | undefined): string[] {
@@ -106,15 +107,14 @@ export function WhitepaperWorkspace({
         <div className="auralis-panel">
           <p className="auralis-section-label">Loading Plain-Language Speech Guide</p>
           <p className="auralis-muted">
-            Loading 9 chapters, 72 step-by-step concept breakdowns, 8 local tests, and 20 verified
-            source files…
+            Loading plain-language chapters, step-by-step explanations, and local checks…
           </p>
         </div>
       </div>
     );
   }
 
-  const { counts, metadata } = bundle;
+  const { metadata } = bundle;
 
   return (
     <div className="auralis-workspace auralis-wp-root" data-whitepaper-workspace="true">
@@ -168,49 +168,39 @@ export function WhitepaperWorkspace({
           <p className="auralis-workspace-dek">{metadata.claim_boundary}</p>
         </div>
 
-        <div className="auralis-wp-kpi-strip" aria-label="Verified corpus counts">
+        <div className="auralis-wp-kpi-strip" aria-label="Real-world physical speech facts">
           <div className="auralis-wp-kpi">
-            <span className="auralis-wp-kpi-val">
-              {counts.interspeech_2025_placements.toLocaleString()}
-            </span>
-            <span className="auralis-wp-kpi-label">Interspeech 2025 Papers</span>
+            <span className="auralis-wp-kpi-val">10 ms</span>
+            <span className="auralis-wp-kpi-label">Short slice blurs close tones</span>
           </div>
           <div className="auralis-wp-kpi">
-            <span className="auralis-wp-kpi-val">{counts.interspeech_2025_d3_full_papers}</span>
-            <span className="auralis-wp-kpi-label">Deep-Read Full Papers</span>
+            <span className="auralis-wp-kpi-val">48.5%</span>
+            <span className="auralis-wp-kpi-label">Cut off by 300 ms silence timer</span>
           </div>
           <div className="auralis-wp-kpi">
-            <span className="auralis-wp-kpi-val">{counts.pillars}</span>
-            <span className="auralis-wp-kpi-label">Core Topics</span>
+            <span className="auralis-wp-kpi-val">6x</span>
+            <span className="auralis-wp-kpi-label">Memory saved at 12.5 snapshots/sec</span>
           </div>
           <div className="auralis-wp-kpi">
-            <span className="auralis-wp-kpi-val">{counts.subthemes}</span>
-            <span className="auralis-wp-kpi-label">Subtopics</span>
-          </div>
-          <div className="auralis-wp-kpi">
-            <span className="auralis-wp-kpi-val">{counts.concepts}</span>
-            <span className="auralis-wp-kpi-label">Explained Concepts</span>
-          </div>
-          <div className="auralis-wp-kpi">
-            <span className="auralis-wp-kpi-val">
-              {counts.labs_passed}/{counts.labs}
-            </span>
-            <span className="auralis-wp-kpi-label">Local Tests Passing</span>
+            <span className="auralis-wp-kpi-val">6.7x</span>
+            <span className="auralis-wp-kpi-label">Atypical-voice gap hidden by average</span>
           </div>
         </div>
       </header>
 
-      {/* Interactive 9-Chapter TOC Strip */}
+      {/* Interactive Chapter TOC Strip */}
       <nav
         className="auralis-panel auralis-print-hide"
         aria-label="Whitepaper table of contents"
       >
         <div className="auralis-workspace-head">
           <div>
-            <p className="auralis-section-label">Guide Table of Contents (9 Chapters)</p>
+            <p className="auralis-section-label">
+              Guide Table of Contents ({bundle.whitepaper_chapters.length} Chapters)
+            </p>
             <p className="auralis-muted">
-              Read one chapter at a time or view all 9 chapters together for full reading and PDF
-              export.
+              Read one chapter at a time or view all {bundle.whitepaper_chapters.length} chapters
+              together for full reading and PDF export.
             </p>
           </div>
           <Button
@@ -219,7 +209,9 @@ export function WhitepaperWorkspace({
             onClick={() => setViewAllChapters((prev) => !prev)}
             data-whitepaper-view-all="true"
           >
-            {viewAllChapters ? 'Single-Chapter Focus' : 'View All 9 Chapters'}
+            {viewAllChapters
+              ? 'Single-Chapter Focus'
+              : `View All ${bundle.whitepaper_chapters.length} Chapters`}
           </Button>
         </div>
 

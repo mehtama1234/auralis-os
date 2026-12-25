@@ -81,31 +81,20 @@ export function OverviewWorkspace({
   onSelectTab,
   onOpenTraceability,
 }: OverviewWorkspaceProps) {
-  const counts = overview?.research_counts ?? {
-    themes: 8,
-    subthemes: 34,
-    concepts: 72,
-    trends: 24,
-    architectures: 5,
-    labs_passed: 8,
-    labs_total: 8,
-  };
-
   return (
     <div className="auralis-workspace">
       <OpeningBand
         kicker="Auralis OS · Plain-Language Speech Studio"
         title={
           <>
-            From 8 core speech limits to <em>5 checked voice tools</em>
+            Why voice computers still <em>interrupt, mishear, and drift</em>
           </>
         }
-        dek="Every noise cleaner, speech compressor, turn-taking timer, accent helper, and voice permission check in this studio traces to a local runnable test and a step-by-step cause-and-effect breakdown."
-        value={`${counts.labs_passed}/${counts.labs_total}`}
-        condition="Local speech tests passing without special hardware"
-        tag={<StatusTag kind="reading">Repeatable Local Checks</StatusTag>}
-        scale={{ value: counts.labs_passed, max: counts.labs_total, unit: ' tests' }}
-        scaleNote="Research numbers are pinned to local repository files; product speed and fairness numbers are engineering design targets."
+        dek="Every voice failure — a cut-off pause, a scrambled medicine name, a lost regional accent, or a fooled phone check — traces to a concrete physical or human wall. Explore the six walls and five voice tools built around them."
+        value="48.5% → 7.0%"
+        condition="False mid-thought cutoffs when turn timing reads meaning instead of a 300-thousandth-of-a-second silence clock"
+        tag={<StatusTag kind="reading">First-Principles Checks</StatusTag>}
+        scaleNote="Physical measurements trace to repeatable local checks; product speed and fairness numbers are engineering design targets."
       />
 
       <section
@@ -166,35 +155,35 @@ export function OverviewWorkspace({
           <div className="auralis-start-here-item">
             <p className="auralis-section-label">3. Where to start</p>
             <p className="auralis-start-here-copy">
-              Read the plain-language whitepaper for the full guide, flip through the 14-slide
-              keynote deck, or explore the 8 interactive chapters in Read &amp; Learn.
+              Read the plain-language whitepaper for the full guide, flip through the keynote
+              slides, or explore the interactive chapters in Read &amp; Learn.
             </p>
           </div>
         </div>
       </section>
 
       <StatStrip
-        label="Pinned speech research counts"
+        label="Real-world physical speech limits"
         items={[
           {
-            value: String(counts.themes),
-            label: 'Core speech topics',
-            tag: <StatusTag kind="public">Pinned</StatusTag>,
+            value: '10 ms',
+            label: 'Short slice blurs two close tones',
+            tag: <StatusTag kind="public">Physics</StatusTag>,
           },
           {
-            value: String(counts.subthemes),
-            label: 'Focused subtopics',
-            tag: <StatusTag kind="public">Topic Map</StatusTag>,
+            value: '48.5%',
+            label: 'Cut off by a 300 ms silence timer',
+            tag: <StatusTag kind="public">Turn Timing</StatusTag>,
           },
           {
-            value: String(counts.concepts),
-            label: 'Plain-language ideas',
-            tag: <StatusTag kind="public">Explained</StatusTag>,
+            value: '6x',
+            label: 'Memory saved at 12.5 snapshots/sec',
+            tag: <StatusTag kind="public">Memory</StatusTag>,
           },
           {
-            value: `${counts.trends} / ${counts.labs_total}`,
-            label: 'Trends & checked tests',
-            tag: <StatusTag kind="reading">Checked</StatusTag>,
+            value: '6.7x',
+            label: 'Atypical-voice gap hidden by average',
+            tag: <StatusTag kind="reading">Fairness</StatusTag>,
           },
         ]}
       />
